@@ -10,6 +10,10 @@ export function mountOrders(router) {
     if (!row) return send(res, 404, { error: 'order not found' });
     send(res, 200, row);
   });
+  router.delete('/api/orders/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'order not found' });
+    send(res, 204, null);
+  });
   router.post('/api/orders', (req, res) => {
     const field = missingField('orders', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });

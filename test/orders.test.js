@@ -23,3 +23,11 @@ test('answers 404 for an unknown order', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/orders/nope' });
   assert.equal(got.status, 404);
 });
+
+test('deletes an order and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/orders', body: { userId: "x", items: [], total: 1 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/orders/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/orders/' + made.body.id });
+  assert.equal(again.status, 404);
+});
