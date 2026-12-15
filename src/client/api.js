@@ -14,9 +14,13 @@ export async function createUser(data) {
   return (await fetch(base + '/api/users', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
-/** @returns {Promise<import('../shared/types.js').Product[]>} */
-export async function listProducts() {
-  return (await fetch(base + '/api/products')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Product[], total: number}>} */
+export async function listProducts({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit != null) qs.set('limit', limit);
+  if (offset != null) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/products' + (q ? '?' + q : ''))).json();
 }
 
 export async function getProduct(id) {

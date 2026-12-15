@@ -19,6 +19,16 @@ test('creates and reads a product', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('paginates the product list with limit and offset', async () => {
+  for (let i = 0; i < 5; i++) {
+    await router.handle({ method: 'POST', path: '/api/products', body: { name: 'p' + i, price: 1 } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/products', query: { limit: '2', offset: '1' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 5);
+  assert.deepEqual(page.body.items.map((p) => p.name), ['p1', 'p2']);
+});
+
 test('answers 404 for an unknown product', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/products/nope' });
   assert.equal(got.status, 404);
