@@ -197,8 +197,10 @@ export function missingField(resource, body) {
  */
 export function wrongTypeField(resource, body) {
   for (const [field, spec] of Object.entries(SHAPES[resource])) {
-    if (body == null || body[field] === undefined) continue;
-    if (spec.type && typeof body[field] !== spec.type) return field;
+    const value = body?.[field];
+    if (value === undefined) continue;
+    const ok = spec.type === 'array' ? Array.isArray(value) : typeof value === spec.type;
+    if (!ok) return field;
   }
   return null;
 }

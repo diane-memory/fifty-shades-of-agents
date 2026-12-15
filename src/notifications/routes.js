@@ -1,6 +1,6 @@
 import * as store from './store.js';
-import { send } from '../shared/http.js';
-import { missingField } from '../shared/types.js';
+import { send, sendError } from '../shared/http.js';
+import { missingField, wrongTypeField, SHAPES } from '../shared/types.js';
 
 /** Mounts /api/notifications on the router. */
 export function mountNotifications(router) {
@@ -26,8 +26,10 @@ export function mountNotifications(router) {
     send(res, 200, row);
   });
   router.post('/api/notifications', (req, res) => {
-    const field = missingField('notifications', req.body);
-    if (field) return send(res, 400, { error: 'missing ' + field });
+    const missing = missingField('notifications', req.body);
+    if (missing) return sendError(res, 400, 'missing ' + missing, missing);
+    const wrong = wrongTypeField('notifications', req.body);
+    if (wrong) return sendError(res, 400, wrong + ' must be a ' + SHAPES.notifications[wrong].type, wrong);
     send(res, 201, store.create(req.body));
   });
   router.delete('/api/notifications/:id', (req, res) => {

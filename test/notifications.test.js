@@ -29,6 +29,15 @@ test('paginates the notification list with limit and offset', async () => {
   assert.equal(page.body.items.length, 1);
 });
 
+test('rejects a create with a missing or wrong-typed field, naming it', async () => {
+  const noUser = await router.handle({ method: 'POST', path: '/api/notifications', body: { text: 'x' } });
+  assert.equal(noUser.status, 400);
+  assert.equal(noUser.body.field, 'userId');
+  const badText = await router.handle({ method: 'POST', path: '/api/notifications', body: { userId: 'x', text: 5 } });
+  assert.equal(badText.status, 400);
+  assert.equal(badText.body.field, 'text');
+});
+
 test('answers 404 for an unknown notification', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/notifications/nope' });
   assert.equal(got.status, 404);
