@@ -13,6 +13,12 @@ export function mountAddresses(router) {
   router.post('/api/addresses', (req, res) => {
     const field = missingField('addresses', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });
+    if (!/^[A-Z]{2}$/.test(req.body.country)) {
+      return send(res, 400, { error: 'country must be a two-letter upper-case code' });
+    }
     send(res, 201, store.create(req.body));
+  });
+  router.get('/api/users/:id/addresses', (req, res) => {
+    send(res, 200, store.list().filter((row) => row.userId === req.params.id));
   });
 }
