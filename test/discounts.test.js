@@ -75,6 +75,16 @@ test('creates and reads a discount', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('deletes a discount and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/discounts', body: { productId: "x", percent: 1 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/discounts/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const got = await router.handle({ method: 'GET', path: '/api/discounts/' + made.body.id });
+  assert.equal(got.status, 404);
+  const again = await router.handle({ method: 'DELETE', path: '/api/discounts/' + made.body.id });
+  assert.equal(again.status, 404);
+});
+
 test('answers 404 for an unknown discount', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/discounts/nope' });
   assert.equal(got.status, 404);

@@ -178,6 +178,11 @@ export async function deleteCoupon(id) {
   return fetch(base + '/api/coupons/' + id, { method: 'DELETE' });
 }
 
+/** @returns {Promise<Response>} 204 when deleted, 404 when missing */
+export async function deleteDiscount(id) {
+  return fetch(base + '/api/discounts/' + id, { method: 'DELETE' });
+}
+
 /** @returns {Promise<import('../shared/types.js').StockItem[]>} */
 export async function listInventory() {
   return (await fetch(base + '/api/inventory')).json();

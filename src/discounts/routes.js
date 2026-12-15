@@ -39,4 +39,8 @@ export function mountDiscounts(router) {
     if (field) return sendError(res, 400, 'invalid ' + field, field);
     send(res, 200, store.update(current.id, patch));
   });
+  router.delete('/api/discounts/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'discount not found' });
+    send(res, 204, null);
+  });
 }
