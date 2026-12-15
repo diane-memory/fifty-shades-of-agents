@@ -253,6 +253,10 @@ export async function deleteAddress(id) {
   return (await fetch(base + '/api/addresses/' + id, { method: 'DELETE' })).status;
 }
 
+export async function deleteWishlist(id) {
+  return (await fetch(base + '/api/wishlists/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Wishlist[]>} */
 export async function listWishlists() {
   return (await fetch(base + '/api/wishlists')).json();
