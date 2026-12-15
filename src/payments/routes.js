@@ -1,0 +1,18 @@
+import * as store from './store.js';
+import { send } from '../shared/http.js';
+import { missingField } from '../shared/types.js';
+
+/** Mounts /api/payments on the router. */
+export function mountPayments(router) {
+  router.get('/api/payments', (req, res) => send(res, 200, store.list()));
+  router.get('/api/payments/:id', (req, res) => {
+    const row = store.get(req.params.id);
+    if (!row) return send(res, 404, { error: 'payment not found' });
+    send(res, 200, row);
+  });
+  router.post('/api/payments', (req, res) => {
+    const field = missingField('payments', req.body);
+    if (field) return send(res, 400, { error: 'missing ' + field });
+    send(res, 201, store.create(req.body));
+  });
+}

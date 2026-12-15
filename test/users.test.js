@@ -1,0 +1,25 @@
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRouter } from '../src/shared/http.js';
+import { mountUsers } from '../src/users/routes.js';
+import * as store from '../src/users/store.js';
+
+let router;
+beforeEach(() => {
+  store.reset();
+  router = createRouter();
+  mountUsers(router);
+});
+
+test('creates and reads a user', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/users', body: { name: "x", email: "x" } });
+  assert.equal(made.status, 201);
+  const got = await router.handle({ method: 'GET', path: '/api/users/' + made.body.id });
+  assert.equal(got.status, 200);
+  assert.equal(got.body.id, made.body.id);
+});
+
+test('answers 404 for an unknown user', async () => {
+  const got = await router.handle({ method: 'GET', path: '/api/users/nope' });
+  assert.equal(got.status, 404);
+});

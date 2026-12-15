@@ -1,0 +1,25 @@
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRouter } from '../src/shared/http.js';
+import { mountInvoices } from '../src/invoices/routes.js';
+import * as store from '../src/invoices/store.js';
+
+let router;
+beforeEach(() => {
+  store.reset();
+  router = createRouter();
+  mountInvoices(router);
+});
+
+test('creates and reads a invoice', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: "x", amount: 1 } });
+  assert.equal(made.status, 201);
+  const got = await router.handle({ method: 'GET', path: '/api/invoices/' + made.body.id });
+  assert.equal(got.status, 200);
+  assert.equal(got.body.id, made.body.id);
+});
+
+test('answers 404 for an unknown invoice', async () => {
+  const got = await router.handle({ method: 'GET', path: '/api/invoices/nope' });
+  assert.equal(got.status, 404);
+});
