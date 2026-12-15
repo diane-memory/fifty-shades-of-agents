@@ -13,6 +13,10 @@ export function get(id) {
   return rows.get(id) || null;
 }
 
+export function remove(id) {
+  return rows.delete(id);
+}
+
 export function list() {
   return [...rows.values()];
 }

@@ -300,6 +300,11 @@ export async function createRefund(data) {
   return (await fetch(base + '/api/refunds', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteRefund(id) {
+  return (await fetch(base + '/api/refunds/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Discount[]>} */
 export async function listDiscounts({ limit = 20, offset = 0 } = {}) {
   return (await fetch(base + '/api/discounts?limit=' + limit + '&offset=' + offset)).json();

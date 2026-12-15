@@ -33,3 +33,11 @@ test('answers 404 for an unknown refund', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/refunds/nope' });
   assert.equal(got.status, 404);
 });
+
+test('deletes a refund with 204, then 404 when missing', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: 'x', amount: 1 } });
+  const del = await router.handle({ method: 'DELETE', path: '/api/refunds/' + made.body.id });
+  assert.equal(del.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/refunds/' + made.body.id });
+  assert.equal(again.status, 404);
+});
