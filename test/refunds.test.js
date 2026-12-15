@@ -23,6 +23,15 @@ test('paginates the refund list with limit and offset', async () => {
   assert.equal(page.body.items.length, 1);
 });
 
+test('answers 400 with the field when a required refund field is missing or has the wrong type', async () => {
+  const missing = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: 'x' } });
+  assert.equal(missing.status, 400);
+  assert.equal(missing.body.field, 'amount');
+  const wrong = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: 'x', amount: '5' } });
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.body.field, 'amount');
+});
+
 test('refuses a refund that exceeds what is left of its payment', async () => {
   const payment = payments.create({ invoiceId: 'i', amount: 100 });
   const first = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: payment.id, amount: 60 } });

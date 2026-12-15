@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import * as payments from '../payments/store.js';
-import { send } from '../shared/http.js';
-import { missingField } from '../shared/types.js';
+import { send, sendError } from '../shared/http.js';
+import { missingField, wrongTypeField } from '../shared/types.js';
 
 /** Mounts /api/refunds on the router. */
 export function mountRefunds(router) {
@@ -18,7 +18,9 @@ export function mountRefunds(router) {
   });
   router.post('/api/refunds', (req, res) => {
     const field = missingField('refunds', req.body);
-    if (field) return send(res, 400, { error: 'missing ' + field });
+    if (field) return sendError(res, 400, 'missing ' + field, field);
+    const badType = wrongTypeField('refunds', req.body);
+    if (badType) return sendError(res, 400, 'wrong type for ' + badType, badType);
     const payment = payments.get(req.body.paymentId);
     if (payment) {
       const refunded = store.list()

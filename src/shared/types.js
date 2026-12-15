@@ -188,3 +188,17 @@ export function missingField(resource, body) {
   }
   return null;
 }
+
+/**
+ * Returns the first field of a resource whose value is present but has the wrong type, or null.
+ * @param {string} resource
+ * @param {object} body
+ * @returns {string|null}
+ */
+export function wrongTypeField(resource, body) {
+  for (const [field, spec] of Object.entries(SHAPES[resource])) {
+    if (body == null || body[field] === undefined) continue;
+    if (spec.type && typeof body[field] !== spec.type) return field;
+  }
+  return null;
+}
