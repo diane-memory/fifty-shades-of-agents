@@ -53,3 +53,13 @@ test('deletes a user, then answers 404 for it', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/users/' + made.body.id });
   assert.equal(got.status, 404);
 });
+
+test('answers 400 with the field when a required field is missing or has the wrong type', async () => {
+  const missing = await router.handle({ method: 'POST', path: '/api/users', body: { email: 'a@b.c' } });
+  assert.equal(missing.status, 400);
+  assert.equal(missing.body.field, 'name');
+
+  const wrong = await router.handle({ method: 'POST', path: '/api/users', body: { name: 42, email: 'a@b.c' } });
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.body.field, 'name');
+});

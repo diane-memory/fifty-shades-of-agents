@@ -1,6 +1,6 @@
 import * as store from './store.js';
-import { send } from '../shared/http.js';
-import { missingField } from '../shared/types.js';
+import { send, sendError } from '../shared/http.js';
+import { badField } from '../shared/types.js';
 
 /** Mounts /api/users on the router. */
 export function mountUsers(router) {
@@ -15,8 +15,8 @@ export function mountUsers(router) {
     send(res, 200, row);
   });
   router.post('/api/users', (req, res) => {
-    const field = missingField('users', req.body);
-    if (field) return send(res, 400, { error: 'missing ' + field });
+    const field = badField('users', req.body);
+    if (field) return sendError(res, 400, 'invalid ' + field, field);
     if (store.findByEmail(req.body.email)) return send(res, 409, { error: 'email already in use', field: 'email' });
     send(res, 201, store.create(req.body));
   });
