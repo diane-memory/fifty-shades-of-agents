@@ -10,6 +10,15 @@ export function mountNotifications(router) {
     if (!row) return send(res, 404, { error: 'notification not found' });
     send(res, 200, row);
   });
+  router.post('/api/notifications/:id/read', (req, res) => {
+    const row = store.markRead(req.params.id);
+    if (!row) return send(res, 404, { error: 'notification not found' });
+    send(res, 200, row);
+  });
+  router.get('/api/users/:id/notifications', (req, res) => {
+    const unreadOnly = req.query.unread === '1';
+    send(res, 200, store.listForUser(req.params.id, { unreadOnly }));
+  });
   router.post('/api/notifications', (req, res) => {
     const field = missingField('notifications', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });

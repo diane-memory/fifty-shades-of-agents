@@ -17,6 +17,19 @@ export function list() {
   return [...rows.values()];
 }
 
+/** Notifications of one user; `unreadOnly` keeps the ones not yet marked read. */
+export function listForUser(userId, { unreadOnly = false } = {}) {
+  return list().filter((n) => n.userId === userId && (!unreadOnly || !n.read));
+}
+
+/** Marks a notification read and returns it, or null when it does not exist. */
+export function markRead(id) {
+  const row = rows.get(id);
+  if (!row) return null;
+  row.read = true;
+  return row;
+}
+
 export function reset() {
   rows.clear();
   next = 1;
