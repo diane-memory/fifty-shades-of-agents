@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { createRouter } from '../src/shared/http.js';
 import { mountCoupons } from '../src/coupons/routes.js';
 import * as store from '../src/coupons/store.js';
+import * as carts from '../src/carts/store.js';
 
 let router;
 beforeEach(() => {
   store.reset();
+  carts.reset();
   router = createRouter();
   mountCoupons(router);
 });
@@ -56,4 +58,26 @@ test('deletes a coupon, then it is gone', async () => {
 test('answers 404 when deleting an unknown coupon', async () => {
   const del = await router.handle({ method: 'DELETE', path: '/api/coupons/nope' });
   assert.equal(del.status, 404);
+});
+
+test('applies a coupon to a cart total in cents', async () => {
+  await router.handle({ method: 'POST', path: '/api/coupons', body: { code: 'TEN', percent: 10 } });
+  const cart = carts.create({ userId: 'u1', items: [{ price: 1000, qty: 2 }, { price: 250 }] });
+  const res = await router.handle({ method: 'POST', path: '/api/carts/' + cart.id + '/apply-coupon', body: { code: 'TEN' } });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.subtotal, 2250);
+  assert.equal(res.body.discount, 225);
+  assert.equal(res.body.total, 2025);
+});
+
+test('answers 404 for an unknown coupon code on a cart', async () => {
+  const cart = carts.create({ userId: 'u1', items: [{ price: 500 }] });
+  const res = await router.handle({ method: 'POST', path: '/api/carts/' + cart.id + '/apply-coupon', body: { code: 'NOPE' } });
+  assert.equal(res.status, 404);
+});
+
+test('answers 404 when applying a coupon to an unknown cart', async () => {
+  await router.handle({ method: 'POST', path: '/api/coupons', body: { code: 'TEN', percent: 10 } });
+  const res = await router.handle({ method: 'POST', path: '/api/carts/nope/apply-coupon', body: { code: 'TEN' } });
+  assert.equal(res.status, 404);
 });

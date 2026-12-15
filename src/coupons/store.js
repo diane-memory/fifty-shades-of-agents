@@ -18,6 +18,11 @@ export function remove(id) {
   return rows.delete(id);
 }
 
+/** @returns {import('../shared/types.js').Coupon | null} the coupon with this code */
+export function findByCode(code) {
+  return [...rows.values()].find((row) => row.code === code) || null;
+}
+
 export function list() {
   return [...rows.values()];
 }
