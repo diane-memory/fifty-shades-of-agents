@@ -188,8 +188,12 @@ export async function deleteDiscount(id) {
 }
 
 /** @returns {Promise<import('../shared/types.js').StockItem[]>} */
-export async function listInventory() {
-  return (await fetch(base + '/api/inventory')).json();
+export async function listInventory({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/inventory' + (q ? '?' + q : ''))).json();
 }
 
 export async function getStockItem(id) {
