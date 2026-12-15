@@ -50,3 +50,11 @@ test('lists a user notifications, optionally only unread ones', async () => {
   assert.equal(unread.body.length, 1);
   assert.equal(unread.body[0].text, 'b');
 });
+
+test('deletes a notification and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/notifications', body: { userId: "x", text: "x" } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/notifications/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/notifications/' + made.body.id });
+  assert.equal(again.status, 404);
+});

@@ -24,4 +24,8 @@ export function mountNotifications(router) {
     const unread = req.query.unread === '1';
     send(res, 200, store.listForUser(req.params.id, { unread }));
   });
+  router.delete('/api/notifications/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'notification not found' });
+    send(res, 204, null);
+  });
 }
