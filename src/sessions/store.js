@@ -1,16 +1,22 @@
+import { randomBytes } from 'node:crypto';
+
 /** In-memory store of sessions. */
 const rows = new Map();
 let next = 1;
 
 /** @returns {import('../shared/types.js').Session} */
 export function create(data) {
-  const row = { id: String(next++), ...data };
+  const row = { id: String(next++), ...data, token: randomBytes(16).toString('hex') };
   rows.set(row.id, row);
   return row;
 }
 
 export function get(id) {
   return rows.get(id) || null;
+}
+
+export function findByToken(token) {
+  return [...rows.values()].find((row) => row.token === token) || null;
 }
 
 export function list() {
