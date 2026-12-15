@@ -17,6 +17,11 @@ export function list() {
   return [...rows.values()];
 }
 
+/** @returns {import('../shared/types.js').User|null} the user holding this email, if any. */
+export function findByEmail(email) {
+  return [...rows.values()].find((row) => row.email === email) || null;
+}
+
 /** @returns {boolean} whether a row was removed. */
 export function remove(id) {
   return rows.delete(id);
