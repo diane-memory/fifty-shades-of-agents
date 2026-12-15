@@ -42,3 +42,27 @@ test('answers 404 for an unknown token', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/sessions/by-token/deadbeef' });
   assert.equal(got.status, 404);
 });
+
+test('pages the session list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/sessions', body: { userId: 'u' + i } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/sessions', query: { limit: '2', offset: '3' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 25);
+  assert.deepEqual(page.body.items.map((s) => s.userId), ['u3', 'u4']);
+  const def = await router.handle({ method: 'GET', path: '/api/sessions' });
+  assert.equal(def.body.items.length, 20);
+  const big = await router.handle({ method: 'GET', path: '/api/sessions', query: { limit: '500' } });
+  assert.equal(big.body.items.length, 25);
+});
+
+test('deletes a session and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/sessions', body: { userId: 'x' } });
+  const del = await router.handle({ method: 'DELETE', path: '/api/sessions/' + made.body.id });
+  assert.equal(del.status, 204);
+  const got = await router.handle({ method: 'GET', path: '/api/sessions/' + made.body.id });
+  assert.equal(got.status, 404);
+  const again = await router.handle({ method: 'DELETE', path: '/api/sessions/' + made.body.id });
+  assert.equal(again.status, 404);
+});

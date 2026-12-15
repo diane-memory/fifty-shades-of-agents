@@ -50,3 +50,17 @@ test('lists a user notifications, optionally only the unread ones', async () => 
   assert.equal(unread.body.length, 1);
   assert.equal(unread.body[0].text, 'b');
 });
+
+test('pages the notification list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/notifications', body: { userId: 'u' + i, text: 't' } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/notifications', query: { limit: '2', offset: '3' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 25);
+  assert.deepEqual(page.body.items.map((n) => n.userId), ['u3', 'u4']);
+  const def = await router.handle({ method: 'GET', path: '/api/notifications' });
+  assert.equal(def.body.items.length, 20);
+  const big = await router.handle({ method: 'GET', path: '/api/notifications', query: { limit: '500' } });
+  assert.equal(big.body.items.length, 25);
+});
