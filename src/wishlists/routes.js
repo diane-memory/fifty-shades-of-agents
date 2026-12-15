@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import * as carts from '../carts/store.js';
 import { send } from '../shared/http.js';
-import { missingField } from '../shared/types.js';
+import { badField } from '../shared/types.js';
 
 /** Mounts /api/wishlists on the router. */
 export function mountWishlists(router) {
@@ -21,8 +21,8 @@ export function mountWishlists(router) {
     send(res, 200, row);
   });
   router.post('/api/wishlists', (req, res) => {
-    const field = missingField('wishlists', req.body);
-    if (field) return send(res, 400, { error: 'missing ' + field });
+    const field = badField('wishlists', req.body);
+    if (field) return send(res, 400, { error: 'invalid ' + field, field });
     send(res, 201, store.create(req.body));
   });
 }

@@ -43,3 +43,18 @@ test('answers 404 for an unknown wishlist', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/wishlists/nope' });
   assert.equal(got.status, 404);
 });
+
+test('answers 400 with the field when userId or productIds is missing', async () => {
+  const noList = await router.handle({ method: 'POST', path: '/api/wishlists', body: { userId: 'x' } });
+  assert.equal(noList.status, 400);
+  assert.equal(noList.body.field, 'productIds');
+  const noUser = await router.handle({ method: 'POST', path: '/api/wishlists', body: { productIds: [] } });
+  assert.equal(noUser.status, 400);
+  assert.equal(noUser.body.field, 'userId');
+});
+
+test('answers 400 with the field when productIds is not an array', async () => {
+  const bad = await router.handle({ method: 'POST', path: '/api/wishlists', body: { userId: 'x', productIds: 'p1' } });
+  assert.equal(bad.status, 400);
+  assert.equal(bad.body.field, 'productIds');
+});
