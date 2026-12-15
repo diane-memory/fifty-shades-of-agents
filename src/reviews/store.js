@@ -18,8 +18,10 @@ export function remove(id) {
   return rows.delete(id);
 }
 
-export function list() {
-  return [...rows.values()];
+/** One page of reviews, with the total count. */
+export function list({ limit = 20, offset = 0 } = {}) {
+  const all = [...rows.values()];
+  return { items: all.slice(offset, offset + limit), total: all.length };
 }
 
 export function reset() {
