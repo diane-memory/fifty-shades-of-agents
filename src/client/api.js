@@ -201,9 +201,13 @@ export async function createPayment(data) {
   return (await fetchWithRetry(base + '/api/payments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
-/** @returns {Promise<import('../shared/types.js').Category[]>} */
-export async function listCategories() {
-  return (await fetchWithRetry(base + '/api/categories')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Category[], total: number}>} */
+export async function listCategories({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit != null) qs.set('limit', limit);
+  if (offset != null) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetchWithRetry(base + '/api/categories' + (q ? '?' + q : ''))).json();
 }
 
 export async function getCategory(id) {
