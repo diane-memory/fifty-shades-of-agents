@@ -11,6 +11,20 @@ beforeEach(() => {
   mountAddresses(router);
 });
 
+test('pages the address list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/addresses', body: { userId: 'u1', line1: 'a' + i, city: 'c', country: 'US' } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/addresses', query: { limit: '2', offset: '3' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 25);
+  assert.deepEqual(page.body.items.map((a) => a.line1), ['a3', 'a4']);
+  const def = await router.handle({ method: 'GET', path: '/api/addresses' });
+  assert.equal(def.body.items.length, 20);
+  const big = await router.handle({ method: 'GET', path: '/api/addresses', query: { limit: '500' } });
+  assert.equal(big.body.items.length, 25);
+});
+
 test('creates and reads a address', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/addresses', body: { userId: "x", line1: "x", city: "x", country: "US" } });
   assert.equal(made.status, 201);
