@@ -17,6 +17,11 @@ export function remove(id) {
   return rows.delete(id);
 }
 
+/** Empties a wishlist's products without removing the wishlist. */
+export function empty(id) {
+  rows.get(id).productIds = [];
+}
+
 export function list() {
   return [...rows.values()];
 }
