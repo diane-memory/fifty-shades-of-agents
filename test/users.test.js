@@ -47,3 +47,12 @@ test('deletes a user, then 404s on the same id', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/users/' + made.body.id });
   assert.equal(got.status, 404);
 });
+
+test('answers 409 when the email is already in use', async () => {
+  const first = await router.handle({ method: 'POST', path: '/api/users', body: { name: 'a', email: 'dup@x.test' } });
+  assert.equal(first.status, 201);
+  const second = await router.handle({ method: 'POST', path: '/api/users', body: { name: 'b', email: 'dup@x.test' } });
+  assert.equal(second.status, 409);
+  assert.deepEqual(second.body, { error: 'email already in use', field: 'email' });
+  assert.equal(store.list().length, 1);
+});

@@ -13,6 +13,11 @@ export function get(id) {
   return rows.get(id) || null;
 }
 
+/** @returns {object|null} the user holding this email, if any. */
+export function findByEmail(email) {
+  return list().find((row) => row.email === email) || null;
+}
+
 export function list() {
   return [...rows.values()];
 }

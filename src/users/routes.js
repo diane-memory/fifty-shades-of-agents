@@ -18,6 +18,9 @@ export function mountUsers(router) {
   router.post('/api/users', (req, res) => {
     const field = missingField('users', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });
+    if (store.findByEmail(req.body.email)) {
+      return send(res, 409, { error: 'email already in use', field: 'email' });
+    }
     send(res, 201, store.create(req.body));
   });
   router.delete('/api/users/:id', (req, res) => {
