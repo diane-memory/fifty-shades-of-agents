@@ -6,7 +6,10 @@ import { missingField } from '../shared/types.js';
 export function mountProducts(router) {
   router.get('/api/products', (req, res) => {
     const q = req.query.q;
-    send(res, 200, q === undefined ? store.list() : store.search(String(q)));
+    const all = q === undefined ? store.list() : store.search(String(q));
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+    const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+    send(res, 200, store.page(all, limit, offset));
   });
   router.get('/api/products/:id', (req, res) => {
     const row = store.get(req.params.id);

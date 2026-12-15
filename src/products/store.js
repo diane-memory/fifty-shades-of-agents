@@ -28,6 +28,11 @@ export function search(text) {
   return list().filter((row) => String(row.name || '').toLowerCase().includes(needle));
 }
 
+/** @returns {{items: object[], total: number}} one page of `all`, in its order. */
+export function page(all, limit, offset) {
+  return { items: all.slice(offset, offset + limit), total: all.length };
+}
+
 export function reset() {
   rows.clear();
   next = 1;

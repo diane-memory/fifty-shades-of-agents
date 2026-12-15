@@ -19,6 +19,21 @@ test('creates and reads a product', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('pages GET /api/products with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/products', body: { name: 'p' + i, price: 1 } });
+  }
+  const first = await router.handle({ method: 'GET', path: '/api/products', query: {} });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.total, 25);
+  assert.equal(first.body.items.length, 20);
+  const second = await router.handle({ method: 'GET', path: '/api/products', query: { limit: '10', offset: '20' } });
+  assert.equal(second.body.items.length, 5);
+  assert.equal(second.body.items[0].name, 'p20');
+  const capped = await router.handle({ method: 'GET', path: '/api/products', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 25);
+});
+
 test('answers 404 for an unknown product', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/products/nope' });
   assert.equal(got.status, 404);
@@ -39,9 +54,9 @@ test('searches products by name, case-insensitively', async () => {
   await router.handle({ method: 'POST', path: '/api/products', body: { name: 'Blue Plate', price: 2 } });
   const hit = await router.handle({ method: 'GET', path: '/api/products', query: { q: 'mUg' } });
   assert.equal(hit.status, 200);
-  assert.deepEqual(hit.body.map((p) => p.name), ['Red Mug']);
+  assert.deepEqual(hit.body.items.map((p) => p.name), ['Red Mug']);
   const none = await router.handle({ method: 'GET', path: '/api/products', query: { q: 'zzz' } });
-  assert.deepEqual(none.body, []);
+  assert.deepEqual(none.body.items, []);
   const all = await router.handle({ method: 'GET', path: '/api/products' });
-  assert.equal(all.body.length, 2);
+  assert.equal(all.body.items.length, 2);
 });
