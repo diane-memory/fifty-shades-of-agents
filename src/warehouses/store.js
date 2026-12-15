@@ -19,6 +19,11 @@ export function list() {
   return [...rows.values()];
 }
 
+/** @returns {boolean} true when a row was removed. */
+export function remove(id) {
+  return rows.delete(id);
+}
+
 /**
  * Stock held in a warehouse (inventory items with a matching warehouseId)
  * compared with its capacity. Null when the warehouse does not exist.
