@@ -17,6 +17,11 @@ export function list() {
   return [...rows.values()];
 }
 
+/** The addresses of one user. */
+export function listForUser(userId) {
+  return list().filter((row) => row.userId === userId);
+}
+
 export function reset() {
   rows.clear();
   next = 1;
