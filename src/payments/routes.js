@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import * as invoices from '../invoices/store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
 
@@ -17,7 +18,11 @@ export function mountPayments(router) {
   router.post('/api/payments', (req, res) => {
     const field = missingField('payments', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });
-    send(res, 201, store.create(req.body));
+    const row = store.create(req.body);
+    // A payment for the full invoice amount settles the invoice; a partial one does not.
+    const invoice = invoices.get(row.invoiceId);
+    if (invoice && row.amount >= invoice.amount) invoice.paid = true;
+    send(res, 201, row);
   });
   router.delete('/api/payments/:id', (req, res) => {
     if (!store.remove(req.params.id)) return send(res, 404, { error: 'payment not found' });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRouter } from '../src/shared/http.js';
 import { mountPayments } from '../src/payments/routes.js';
 import * as store from '../src/payments/store.js';
+import * as invoices from '../src/invoices/store.js';
 
 let router;
 beforeEach(() => {
@@ -22,6 +23,21 @@ test('deletes a payment, then answers 404 for it', async () => {
 test('answers 404 when deleting an unknown payment', async () => {
   const gone = await router.handle({ method: 'DELETE', path: '/api/payments/nope' });
   assert.equal(gone.status, 404);
+});
+
+test('a payment for the full invoice amount marks the invoice paid', async () => {
+  invoices.reset();
+  const invoice = invoices.create({ orderId: '1', amount: 500 });
+  const made = await router.handle({ method: 'POST', path: '/api/payments', body: { invoiceId: invoice.id, amount: 500 } });
+  assert.equal(made.status, 201);
+  assert.equal(invoices.get(invoice.id).paid, true);
+});
+
+test('a partial payment leaves the invoice unpaid', async () => {
+  invoices.reset();
+  const invoice = invoices.create({ orderId: '1', amount: 500 });
+  await router.handle({ method: 'POST', path: '/api/payments', body: { invoiceId: invoice.id, amount: 200 } });
+  assert.notEqual(invoices.get(invoice.id).paid, true);
 });
 
 test('creates and reads a payment', async () => {
