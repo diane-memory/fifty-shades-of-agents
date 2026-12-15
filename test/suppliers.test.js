@@ -13,7 +13,7 @@ beforeEach(() => {
 
 test('paginates the supplier list with limit and offset', async () => {
   for (let i = 0; i < 25; i++) {
-    await router.handle({ method: 'POST', path: '/api/suppliers', body: { name: 's' + i } });
+    await router.handle({ method: 'POST', path: '/api/suppliers', body: { name: 's' + i, email: 's' + i + '@x.test' } });
   }
   const first = await router.handle({ method: 'GET', path: '/api/suppliers' });
   assert.equal(first.status, 200);
