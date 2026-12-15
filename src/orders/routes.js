@@ -27,6 +27,10 @@ export function mountOrders(router) {
     }
     send(res, 200, store.setStatus(row.id, next));
   });
+  router.delete('/api/orders/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'order not found' });
+    send(res, 204, null);
+  });
 }
 
 /** The only legal move out of each status. */
