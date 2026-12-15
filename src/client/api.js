@@ -253,6 +253,10 @@ export async function deleteAddress(id) {
   return (await fetch(base + '/api/addresses/' + id, { method: 'DELETE' })).status;
 }
 
+export async function deletePayment(id) {
+  return (await fetch(base + '/api/payments/' + id, { method: 'DELETE' })).status;
+}
+
 export async function deleteWishlist(id) {
   return (await fetch(base + '/api/wishlists/' + id, { method: 'DELETE' })).status;
 }
