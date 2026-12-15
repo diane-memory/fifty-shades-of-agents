@@ -14,6 +14,11 @@ export async function createUser(data) {
   return (await fetch(base + '/api/users', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteUser(id) {
+  return (await fetch(base + '/api/users/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Product[]>} */
 export async function listProducts() {
   return (await fetch(base + '/api/products')).json();
