@@ -1,6 +1,27 @@
 /** The client the web app uses. `base` is the API's origin. */
 const base = '';
 
+/** Wait before each retry of a GET: at most 3 retries. */
+const RETRY_DELAYS_MS = [100, 200, 400];
+
+/**
+ * Shadows the global fetch for this module. GETs retry on network errors and 5xx
+ * answers; other methods are sent once, since repeating a write could repeat its effect.
+ */
+async function fetch(url, init = {}) {
+  if (init.method !== undefined && init.method !== 'GET') return globalThis.fetch(url, init);
+  for (let attempt = 0; ; attempt++) {
+    const lastAttempt = attempt === RETRY_DELAYS_MS.length;
+    try {
+      const res = await globalThis.fetch(url, init);
+      if (res.status < 500 || lastAttempt) return res;
+    } catch (err) {
+      if (lastAttempt) throw err;
+    }
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+  }
+}
+
 /** @returns {Promise<import('../shared/types.js').User[]>} */
 /** @returns {Promise<{items: import('../shared/types.js').User[], total: number}>} */
 export async function listUsers({ limit, offset } = {}) {
