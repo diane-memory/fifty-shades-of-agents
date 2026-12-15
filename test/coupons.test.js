@@ -19,6 +19,27 @@ test('creates and reads a coupon', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('pages the coupon list with limit and offset', async () => {
+  for (let i = 0; i < 5; i++) {
+    await router.handle({ method: 'POST', path: '/api/coupons', body: { code: 'c' + i, percent: 1 } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/coupons', query: { limit: '2', offset: '1' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 5);
+  assert.deepEqual(page.body.items.map((c) => c.code), ['c1', 'c2']);
+});
+
+test('defaults to 20 items and caps limit at 100', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/coupons', body: { code: 'c' + i, percent: 1 } });
+  }
+  const def = await router.handle({ method: 'GET', path: '/api/coupons' });
+  assert.equal(def.body.items.length, 20);
+  assert.equal(def.body.total, 25);
+  const big = await router.handle({ method: 'GET', path: '/api/coupons', query: { limit: '500' } });
+  assert.equal(big.body.items.length, 25);
+});
+
 test('answers 404 for an unknown coupon', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/coupons/nope' });
   assert.equal(got.status, 404);

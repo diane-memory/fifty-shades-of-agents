@@ -92,9 +92,13 @@ export async function createShipment(data) {
   return (await fetch(base + '/api/shipments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
-/** @returns {Promise<import('../shared/types.js').Coupon[]>} */
-export async function listCoupons() {
-  return (await fetch(base + '/api/coupons')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Coupon[], total: number}>} */
+export async function listCoupons({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit != null) qs.set('limit', limit);
+  if (offset != null) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/coupons' + (q ? '?' + q : ''))).json();
 }
 
 export async function getCoupon(id) {
