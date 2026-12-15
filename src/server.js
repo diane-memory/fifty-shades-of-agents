@@ -20,6 +20,7 @@ import { mountRefunds } from './refunds/routes.js';
 import { mountDiscounts } from './discounts/routes.js';
 import { mountSessions } from './sessions/routes.js';
 import { mountCheckout } from './checkout/routes.js';
+import { mountReports } from './reports/routes.js';
 import * as returns from './returns/store.js';
 import * as orders from './orders/store.js';
 import * as invoices from './invoices/store.js';
@@ -97,5 +98,6 @@ export function app() {
   mountDiscounts(router);
   mountSessions(router);
   mountCheckout(router);
+  mountReports(router);
   return router;
 }
