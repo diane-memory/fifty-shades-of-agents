@@ -1,6 +1,10 @@
 /*
  * Money amounts (product price, order total, and invoice, payment and refund
  * amounts) are integer cents, never dollars. See src/shared/money.js.
+ *
+ * Every record also carries two ISO 8601 timestamp strings, set by its store:
+ * createdAt (when the record was created) and updatedAt (when it last changed).
+ * Both are set on create; clients cannot override them.
  */
 
 /**

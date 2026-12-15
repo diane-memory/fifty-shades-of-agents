@@ -18,7 +18,8 @@ export function makeTrackingNumber(carrier) {
 
 /** @returns {import('../shared/types.js').Shipment} */
 export function create(data) {
-  const row = { id: String(next++), ...data, trackingNumber: makeTrackingNumber(data.carrier) };
+  const now = new Date().toISOString();
+  const row = { id: String(next++), ...data, trackingNumber: makeTrackingNumber(data.carrier), createdAt: now, updatedAt: now };
   rows.set(row.id, row);
   trackingNumbers.add(row.trackingNumber);
   return row;

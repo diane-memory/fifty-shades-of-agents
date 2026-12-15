@@ -6,7 +6,8 @@ let next = 1;
 
 /** @returns {import('../shared/types.js').Session} */
 export function create(data) {
-  const row = { id: String(next++), ...data, token: randomBytes(16).toString('hex') };
+  const now = new Date().toISOString();
+  const row = { id: String(next++), ...data, token: randomBytes(16).toString('hex'), createdAt: now, updatedAt: now };
   rows.set(row.id, row);
   return row;
 }

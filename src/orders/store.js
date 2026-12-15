@@ -4,7 +4,8 @@ let next = 1;
 
 /** @returns {import('../shared/types.js').Order} */
 export function create(data) {
-  const row = { id: String(next++), ...data, status: 'pending' };
+  const now = new Date().toISOString();
+  const row = { id: String(next++), ...data, status: 'pending', createdAt: now, updatedAt: now };
   rows.set(row.id, row);
   return row;
 }
