@@ -34,3 +34,11 @@ test('answers 404 for an unknown product', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/products/nope' });
   assert.equal(got.status, 404);
 });
+
+test('deletes a product and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/products', body: { name: "x", price: 1 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/products/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/products/' + made.body.id });
+  assert.equal(again.status, 404);
+});
