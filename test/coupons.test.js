@@ -75,3 +75,13 @@ test('defaults to 20 rows and caps limit at 100', async () => {
   const big = await router.handle({ method: 'GET', path: '/api/coupons', query: { limit: '500' } });
   assert.equal(big.body.items.length, 25);
 });
+
+test('answers 400 with the field when a required field is missing or has the wrong type', async () => {
+  const missing = await router.handle({ method: 'POST', path: '/api/coupons', body: { percent: 10 } });
+  assert.equal(missing.status, 400);
+  assert.equal(missing.body.field, 'code');
+
+  const wrong = await router.handle({ method: 'POST', path: '/api/coupons', body: { code: 'SAVE', percent: '10' } });
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.body.field, 'percent');
+});

@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import * as carts from '../carts/store.js';
-import { send } from '../shared/http.js';
-import { missingField } from '../shared/types.js';
+import { send, sendError } from '../shared/http.js';
+import { badField } from '../shared/types.js';
 
 /** Cart total in integer cents: sum of item price * qty (missing qty counts as 1). */
 function cartTotal(cart) {
@@ -32,8 +32,8 @@ export function mountCoupons(router) {
     send(res, 200, row);
   });
   router.post('/api/coupons', (req, res) => {
-    const field = missingField('coupons', req.body);
-    if (field) return send(res, 400, { error: 'missing ' + field });
+    const field = badField('coupons', req.body);
+    if (field) return sendError(res, 400, 'invalid ' + field, field);
     send(res, 201, store.create(req.body));
   });
   router.delete('/api/coupons/:id', (req, res) => {
