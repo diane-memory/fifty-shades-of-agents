@@ -25,6 +25,14 @@ export function reserve(productId, qty) {
   return { row };
 }
 
+/** Puts qty back on the first stock row for productId, creating the row when there is none. */
+export function restock(productId, qty) {
+  const row = [...rows.values()].find((r) => r.productId === productId);
+  if (!row) return create({ productId, qty });
+  row.qty += qty;
+  return row;
+}
+
 export function list() {
   return [...rows.values()];
 }
