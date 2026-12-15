@@ -19,6 +19,7 @@ import { mountNotifications } from './notifications/routes.js';
 import { mountRefunds } from './refunds/routes.js';
 import { mountDiscounts } from './discounts/routes.js';
 import { mountSessions } from './sessions/routes.js';
+import { mountCheckout } from './checkout/routes.js';
 
 /** The whole API on one router. */
 export function app() {
@@ -43,5 +44,6 @@ export function app() {
   mountRefunds(router);
   mountDiscounts(router);
   mountSessions(router);
+  mountCheckout(router);
   return router;
 }
