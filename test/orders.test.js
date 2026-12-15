@@ -19,6 +19,16 @@ test('creates and reads a order', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('pages the order list with limit and offset', async () => {
+  for (const userId of ['a', 'b', 'c']) {
+    await router.handle({ method: 'POST', path: '/api/orders', body: { userId, items: [], total: 1 } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/orders', query: { limit: '2', offset: '1' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 3);
+  assert.deepEqual(page.body.items.map((o) => o.userId), ['b', 'c']);
+});
+
 test('answers 404 for an unknown order', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/orders/nope' });
   assert.equal(got.status, 404);

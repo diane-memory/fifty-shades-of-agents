@@ -60,9 +60,13 @@ export async function createProduct(data) {
   return (await fetch(base + '/api/products', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
-/** @returns {Promise<import('../shared/types.js').Order[]>} */
-export async function listOrders() {
-  return (await fetch(base + '/api/orders')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Order[], total: number}>} */
+export async function listOrders({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/orders' + (q ? '?' + q : ''))).json();
 }
 
 export async function getOrder(id) {
