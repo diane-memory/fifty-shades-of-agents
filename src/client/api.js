@@ -21,8 +21,8 @@ export async function deleteUser(id) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Product[]>} */
-export async function listProducts() {
-  return (await fetch(base + '/api/products')).json();
+export async function listProducts({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/products?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getProduct(id) {
