@@ -276,6 +276,11 @@ export async function createAddress(data) {
   return (await fetch(base + '/api/addresses', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** @returns {Promise<import('../shared/types.js').Address>} */
+export async function updateAddress(id, data) {
+  return (await fetch(base + '/api/addresses/' + id, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
 /** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
 export async function deleteAddress(id) {
   return (await fetch(base + '/api/addresses/' + id, { method: 'DELETE' })).status;
