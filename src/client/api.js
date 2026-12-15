@@ -103,9 +103,9 @@ export async function deleteShipment(id) {
   return (await fetch(base + '/api/shipments/' + id, { method: 'DELETE' })).status;
 }
 
-/** @returns {Promise<import('../shared/types.js').Coupon[]>} */
-export async function listCoupons() {
-  return (await fetch(base + '/api/coupons')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Coupon[], total: number}>} */
+export async function listCoupons({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/coupons?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getCoupon(id) {

@@ -22,6 +22,12 @@ export function list() {
   return [...rows.values()];
 }
 
+/** One page of coupons plus the total count: { items, total }. */
+export function page(limit, offset) {
+  const all = [...rows.values()];
+  return { items: all.slice(offset, offset + limit), total: all.length };
+}
+
 export function reset() {
   rows.clear();
   next = 1;
