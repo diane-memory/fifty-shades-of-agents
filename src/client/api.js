@@ -144,6 +144,11 @@ export async function createShipment(data) {
   return (await fetchWithRetry(base + '/api/shipments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 on success, 404 when missing. */
+export async function deleteShipment(id) {
+  return (await fetchWithRetry(base + '/api/shipments/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<{items: import('../shared/types.js').Coupon[], total: number}>} */
 export async function listCoupons({ limit, offset } = {}) {
   const qs = new URLSearchParams();
