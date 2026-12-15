@@ -227,6 +227,11 @@ export async function createSupplier(data) {
   return (await fetch(base + '/api/suppliers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteSupplier(id) {
+  return (await fetch(base + '/api/suppliers/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Warehouse[]>} */
 /** @returns {Promise<{items: import('../shared/types.js').Warehouse[], total: number}>} */
 export async function listWarehouses({ limit = 20, offset = 0 } = {}) {
