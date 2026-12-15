@@ -18,8 +18,13 @@ export function remove(id) {
   return rows.delete(id);
 }
 
-export function list() {
+export function all() {
   return [...rows.values()];
+}
+
+export function list({ limit = 20, offset = 0 } = {}) {
+  const everything = all();
+  return { items: everything.slice(offset, offset + limit), total: everything.length };
 }
 
 export function reset() {
