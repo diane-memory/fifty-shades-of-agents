@@ -171,8 +171,9 @@ export function deleteCategory(id) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Address[]>} */
-export async function listAddresses() {
-  return (await fetch(base + '/api/addresses')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Address[], total: number}>} */
+export async function listAddresses({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/addresses?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getAddress(id) {
