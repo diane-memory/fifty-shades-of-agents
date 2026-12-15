@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRouter } from '../src/shared/http.js';
 import { mountInvoices } from '../src/invoices/routes.js';
 import * as store from '../src/invoices/store.js';
+import * as orders from '../src/orders/store.js';
 
 let router;
 beforeEach(() => {
@@ -22,4 +23,23 @@ test('creates and reads a invoice', async () => {
 test('answers 404 for an unknown invoice', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/invoices/nope' });
   assert.equal(got.status, 404);
+});
+
+test('creates an invoice from an order at the order total', async () => {
+  orders.reset();
+  const order = orders.create({ userId: 'u1', items: [], total: 4200 });
+  const made = await router.handle({ method: 'POST', path: '/api/invoices/from-order', body: { orderId: order.id } });
+  assert.equal(made.status, 201);
+  assert.equal(made.body.orderId, order.id);
+  assert.equal(made.body.amount, 4200);
+});
+
+test('answers 404 when creating an invoice from an unknown order', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/invoices/from-order', body: { orderId: 'nope' } });
+  assert.equal(made.status, 404);
+});
+
+test('answers 400 when from-order has no orderId', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/invoices/from-order', body: {} });
+  assert.equal(made.status, 400);
 });
