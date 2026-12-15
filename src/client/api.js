@@ -251,9 +251,13 @@ export async function createCategory(data) {
   return (await fetch(base + '/api/categories', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
-/** @returns {Promise<import('../shared/types.js').Address[]>} */
-export async function listAddresses() {
-  return (await fetch(base + '/api/addresses')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Address[], total: number}>} */
+export async function listAddresses({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/addresses' + (q ? '?' + q : ''))).json();
 }
 
 export async function getAddress(id) {
