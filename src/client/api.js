@@ -277,8 +277,8 @@ export async function createRefund(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Discount[]>} */
-export async function listDiscounts() {
-  return (await fetch(base + '/api/discounts')).json();
+export async function listDiscounts({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/discounts?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getDiscount(id) {

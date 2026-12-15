@@ -19,6 +19,17 @@ test('creates and reads a discount', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('paginates the discount list with limit and offset', async () => {
+  for (let i = 0; i < 3; i++) {
+    await router.handle({ method: 'POST', path: '/api/discounts', body: { code: 'd' + i, percent: 1 } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/discounts', query: { limit: '2', offset: '1' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 3);
+  assert.equal(page.body.items.length, 2);
+  assert.equal(page.body.items[0].code, 'd1');
+});
+
 test('answers 404 for an unknown discount', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/discounts/nope' });
   assert.equal(got.status, 404);
