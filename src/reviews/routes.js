@@ -18,7 +18,14 @@ export function mountReviews(router) {
   router.post('/api/reviews', (req, res) => {
     const field = missingField('reviews', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });
+    const { rating } = req.body;
+    if (typeof rating !== 'number' || rating < 1 || rating > 5) return send(res, 400, { error: 'rating must be between 1 and 5' });
     send(res, 201, store.create(req.body));
+  });
+  router.get('/api/products/:id/rating', (req, res) => {
+    const ratings = store.list().filter((row) => row.productId === req.params.id).map((row) => row.rating);
+    const average = ratings.length ? ratings.reduce((sum, r) => sum + r, 0) / ratings.length : null;
+    send(res, 200, { productId: req.params.id, rating: average });
   });
   router.delete('/api/reviews/:id', (req, res) => {
     if (!store.remove(req.params.id)) return send(res, 404, { error: 'review not found' });

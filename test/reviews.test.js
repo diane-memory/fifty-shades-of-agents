@@ -19,6 +19,29 @@ test('creates and reads a review', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('rejects a rating outside 1..5', async () => {
+  for (const rating of [0, 6, '3', undefined]) {
+    const res = await router.handle({ method: 'POST', path: '/api/reviews', body: { productId: 'x', rating } });
+    assert.equal(res.status, 400, String(rating));
+  }
+});
+
+test('averages the ratings of one product', async () => {
+  const post = (productId, rating) => router.handle({ method: 'POST', path: '/api/reviews', body: { productId, rating } });
+  await post('p1', 4);
+  await post('p1', 5);
+  await post('p2', 1);
+  const res = await router.handle({ method: 'GET', path: '/api/products/p1/rating' });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.rating, 4.5);
+});
+
+test('answers a null rating for a product with no reviews', async () => {
+  const res = await router.handle({ method: 'GET', path: '/api/products/none/rating' });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.rating, null);
+});
+
 test('answers 404 for an unknown review', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/reviews/nope' });
   assert.equal(got.status, 404);
