@@ -23,3 +23,13 @@ test('answers 404 for an unknown coupon', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/coupons/nope' });
   assert.equal(got.status, 404);
 });
+
+test('deletes a coupon, then answers 404 for it', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/coupons', body: { code: 'y', percent: 2 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/coupons/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'GET', path: '/api/coupons/' + made.body.id });
+  assert.equal(again.status, 404);
+  const twice = await router.handle({ method: 'DELETE', path: '/api/coupons/' + made.body.id });
+  assert.equal(twice.status, 404);
+});

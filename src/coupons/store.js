@@ -17,6 +17,11 @@ export function list() {
   return [...rows.values()];
 }
 
+/** @returns {boolean} whether a coupon was removed */
+export function remove(id) {
+  return rows.delete(id);
+}
+
 export function reset() {
   rows.clear();
   next = 1;
