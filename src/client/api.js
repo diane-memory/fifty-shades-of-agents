@@ -138,9 +138,13 @@ export async function deleteShipment(id) {
   return (await fetch(base + '/api/shipments/' + id, { method: 'DELETE' })).status;
 }
 
-/** @returns {Promise<import('../shared/types.js').Coupon[]>} */
-export async function listCoupons() {
-  return (await fetch(base + '/api/coupons')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Coupon[], total: number}>} */
+export async function listCoupons({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/coupons' + (q ? '?' + q : ''))).json();
 }
 
 export async function getCoupon(id) {

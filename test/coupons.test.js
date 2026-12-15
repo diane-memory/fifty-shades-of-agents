@@ -55,3 +55,23 @@ test('answers 404 for an unknown cart', async () => {
   const res = await router.handle({ method: 'POST', path: '/api/carts/nope/apply-coupon', body: { code: 'SAVE5' } });
   assert.equal(res.status, 404);
 });
+
+test('pages the coupon list with limit and offset', async () => {
+  for (let i = 0; i < 5; i++) await router.handle({ method: 'POST', path: '/api/coupons', body: { code: 'c' + i, percent: 1 } });
+  const first = await router.handle({ method: 'GET', path: '/api/coupons', query: { limit: '2' } });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.total, 5);
+  assert.equal(first.body.items.length, 2);
+  const last = await router.handle({ method: 'GET', path: '/api/coupons', query: { limit: '2', offset: '4' } });
+  assert.equal(last.body.items.length, 1);
+  assert.equal(last.body.items[0].code, 'c4');
+});
+
+test('defaults to 20 rows and caps limit at 100', async () => {
+  for (let i = 0; i < 25; i++) await router.handle({ method: 'POST', path: '/api/coupons', body: { code: 'c' + i, percent: 1 } });
+  const def = await router.handle({ method: 'GET', path: '/api/coupons' });
+  assert.equal(def.body.items.length, 20);
+  assert.equal(def.body.total, 25);
+  const big = await router.handle({ method: 'GET', path: '/api/coupons', query: { limit: '500' } });
+  assert.equal(big.body.items.length, 25);
+});

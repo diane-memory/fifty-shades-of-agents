@@ -20,7 +20,12 @@ export function mountCoupons(router) {
     const discount = Math.round((total * coupon.percent) / 100);
     send(res, 200, { cartId: cart.id, total, discount, totalAfter: total - discount });
   });
-  router.get('/api/coupons', (req, res) => send(res, 200, store.list()));
+  router.get('/api/coupons', (req, res) => {
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+    const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+    const all = store.list();
+    send(res, 200, { items: all.slice(offset, offset + limit), total: all.length });
+  });
   router.get('/api/coupons/:id', (req, res) => {
     const row = store.get(req.params.id);
     if (!row) return send(res, 404, { error: 'coupon not found' });
