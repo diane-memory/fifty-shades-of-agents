@@ -161,7 +161,7 @@ export const SHAPES = {
   invoices: { orderId: { type: 'string', required: true }, amount: { type: 'number', required: true }, paid: { type: 'boolean', required: false } },
   shipments: { orderId: { type: 'string', required: true }, carrier: { type: 'string', required: true }, tracking: { type: 'string', required: false } },
   coupons: { code: { type: 'string', required: true }, percent: { type: 'number', required: true } },
-  inventory: { productId: { type: 'string', required: true }, qty: { type: 'number', required: true } },
+  inventory: { productId: { type: 'string', required: true }, qty: { type: 'number', required: true }, warehouseId: { type: 'string', required: false } },
   payments: { invoiceId: { type: 'string', required: true }, amount: { type: 'number', required: true } },
   categories: { name: { type: 'string', required: true }, parentId: { type: 'string', required: false } },
   addresses: { userId: { type: 'string', required: true }, line1: { type: 'string', required: true }, city: { type: 'string', required: true }, country: { type: 'string', required: true } },
