@@ -9,7 +9,7 @@
  * @typedef {object} Product
  * @property {string} id
  * @property {string} name
- * @property {number} price
+ * @property {number} price integer cents
  * @property {number} [stock]
  */
 
@@ -18,7 +18,7 @@
  * @property {string} id
  * @property {string} userId
  * @property {Array<object>} items
- * @property {number} total
+ * @property {number} total integer cents
  * @property {string} [status]
  */
 
@@ -41,7 +41,7 @@
  * @typedef {object} Invoice
  * @property {string} id
  * @property {string} orderId
- * @property {number} amount
+ * @property {number} amount integer cents
  * @property {boolean} [paid]
  */
 
@@ -71,7 +71,7 @@
  * @typedef {object} Payment
  * @property {string} id
  * @property {string} invoiceId
- * @property {number} amount
+ * @property {number} amount integer cents
  */
 
 /**
