@@ -90,6 +90,11 @@ export async function createCart(data) {
   return (await fetchWithRetry(base + '/api/carts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteCart(id) {
+  return (await fetchWithRetry(base + '/api/carts/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Review[]>} */
 export async function listReviews({ limit, offset } = {}) {
   const qs = new URLSearchParams();
