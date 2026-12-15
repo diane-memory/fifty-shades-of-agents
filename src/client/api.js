@@ -85,8 +85,12 @@ export async function createInvoice(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Shipment[]>} */
-export async function listShipments() {
-  return (await fetch(base + '/api/shipments')).json();
+export async function listShipments({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/shipments' + (q ? '?' + q : ''))).json();
 }
 
 export async function getShipment(id) {

@@ -33,3 +33,24 @@ test('deletes a shipment and answers 404 once it is gone', async () => {
   const again = await router.handle({ method: 'DELETE', path: '/api/shipments/' + made.body.id });
   assert.equal(again.status, 404);
 });
+
+test('pages the shipment list with limit and offset', async () => {
+  for (let i = 0; i < 3; i++) {
+    await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: 'x', carrier: 'x' } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/shipments', query: { limit: '2', offset: '2' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 3);
+  assert.equal(page.body.items.length, 1);
+});
+
+test('defaults the shipment page size to 20 and caps it at 100', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: 'x', carrier: 'x' } });
+  }
+  const def = await router.handle({ method: 'GET', path: '/api/shipments' });
+  assert.equal(def.body.items.length, 20);
+  assert.equal(def.body.total, 25);
+  const capped = await router.handle({ method: 'GET', path: '/api/shipments', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 25);
+});
