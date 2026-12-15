@@ -200,8 +200,12 @@ export async function createWishlist(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').ReturnRequest[]>} */
-export async function listReturns() {
-  return (await fetch(base + '/api/returns')).json();
+export async function listReturns({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit != null) qs.set('limit', limit);
+  if (offset != null) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/returns' + (q ? '?' + q : ''))).json();
 }
 
 export async function getReturnRequest(id) {

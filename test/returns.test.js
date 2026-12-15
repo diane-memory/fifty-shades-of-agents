@@ -11,6 +11,20 @@ beforeEach(() => {
   mountReturns(router);
 });
 
+test('pages the returnRequest list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/returns', body: { orderId: 'o' + i, reason: 'r' } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/returns', query: { limit: '2', offset: '3' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 25);
+  assert.deepEqual(page.body.items.map((r) => r.orderId), ['o3', 'o4']);
+  const def = await router.handle({ method: 'GET', path: '/api/returns' });
+  assert.equal(def.body.items.length, 20);
+  const big = await router.handle({ method: 'GET', path: '/api/returns', query: { limit: '500' } });
+  assert.equal(big.body.items.length, 25);
+});
+
 test('creates and reads a returnRequest', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/returns', body: { orderId: "x", reason: "x" } });
   assert.equal(made.status, 201);
