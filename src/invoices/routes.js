@@ -21,6 +21,10 @@ export function mountInvoices(router) {
     if (field) return send(res, 400, { error: 'missing ' + field });
     send(res, 201, store.create(req.body));
   });
+  router.delete('/api/invoices/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'invoice not found' });
+    send(res, 204, null);
+  });
   // The invoice amount is the order's total, so it is copied, not supplied.
   router.post('/api/invoices/from-order', (req, res) => {
     if (!req.body || req.body.orderId == null) return send(res, 400, { error: 'missing orderId' });

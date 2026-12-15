@@ -44,6 +44,14 @@ test('answers 404 for an unknown invoice', async () => {
   assert.equal(got.status, 404);
 });
 
+test('deletes an invoice with 204, then 404 when it is missing', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: 'o1', amount: 500 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/invoices/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/invoices/' + made.body.id });
+  assert.equal(again.status, 404);
+});
+
 test('paginates the invoice list with limit and offset, reporting the total', async () => {
   for (let i = 0; i < 3; i++) {
     await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: 'o' + i, amount: i } });

@@ -379,6 +379,10 @@ export async function deleteRefund(id) {
   return fetchWithRetry(base + '/api/refunds/' + id, { method: 'DELETE' });
 }
 
+export async function deleteInvoice(id) {
+  return fetchWithRetry(base + '/api/invoices/' + id, { method: 'DELETE' });
+}
+
 /** @returns {Promise<import('../shared/types.js').Discount[]>} */
 export async function listDiscounts() {
   return (await fetchWithRetry(base + '/api/discounts')).json();
