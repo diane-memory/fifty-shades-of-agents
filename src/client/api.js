@@ -111,6 +111,11 @@ export async function createCoupon(data) {
   return (await fetch(base + '/api/coupons', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the raw Response: 204 when deleted, 404 when missing. */
+export function deleteCoupon(id) {
+  return fetch(base + '/api/coupons/' + id, { method: 'DELETE' });
+}
+
 /** @returns {Promise<import('../shared/types.js').StockItem[]>} */
 export async function listInventory() {
   return (await fetch(base + '/api/inventory')).json();
