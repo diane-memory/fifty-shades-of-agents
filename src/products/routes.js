@@ -5,7 +5,8 @@ import { missingField } from '../shared/types.js';
 /** Mounts /api/products on the router. */
 export function mountProducts(router) {
   router.get('/api/products', (req, res) => {
-    const all = store.list();
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase() : '';
+    const all = store.list().filter((p) => !q || String(p.name ?? '').toLowerCase().includes(q));
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
     const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
     send(res, 200, { items: all.slice(offset, offset + limit), total: all.length });

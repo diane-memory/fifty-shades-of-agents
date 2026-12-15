@@ -29,6 +29,16 @@ test('paginates the product list with limit and offset', async () => {
   assert.deepEqual(page.body.items.map((p) => p.name), ['p1', 'p2']);
 });
 
+test('searches product names case-insensitively with q', async () => {
+  for (const name of ['Red Apple', 'green pear', 'APPLE juice', 'Banana']) {
+    await router.handle({ method: 'POST', path: '/api/products', body: { name, price: 1 } });
+  }
+  const found = await router.handle({ method: 'GET', path: '/api/products', query: { q: 'apple' } });
+  assert.equal(found.status, 200);
+  assert.equal(found.body.total, 2);
+  assert.deepEqual(found.body.items.map((p) => p.name), ['Red Apple', 'APPLE juice']);
+});
+
 test('answers 404 for an unknown product', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/products/nope' });
   assert.equal(got.status, 404);
