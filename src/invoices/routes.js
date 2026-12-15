@@ -28,4 +28,8 @@ export function mountInvoices(router) {
     if (!order) return send(res, 404, { error: 'order not found' });
     send(res, 201, store.create({ orderId: order.id, amount: order.total }));
   });
+  router.delete('/api/invoices/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'invoice not found' });
+    send(res, 204, null);
+  });
 }

@@ -74,3 +74,13 @@ test('defaults the invoice page size to 20 and caps it at 100', async () => {
   const capped = await router.handle({ method: 'GET', path: '/api/invoices', query: { limit: '500' } });
   assert.equal(capped.body.items.length, 25);
 });
+
+test('deletes an invoice and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: 'x', amount: 1 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/invoices/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const got = await router.handle({ method: 'GET', path: '/api/invoices/' + made.body.id });
+  assert.equal(got.status, 404);
+  const again = await router.handle({ method: 'DELETE', path: '/api/invoices/' + made.body.id });
+  assert.equal(again.status, 404);
+});
