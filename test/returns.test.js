@@ -23,3 +23,17 @@ test('answers 404 for an unknown returnRequest', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/returns/nope' });
   assert.equal(got.status, 404);
 });
+
+test('paginates the returnRequest list', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/returns', body: { orderId: 'x', reason: 'r' + i } });
+  }
+  const first = await router.handle({ method: 'GET', path: '/api/returns' });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.total, 25);
+  assert.equal(first.body.items.length, 20);
+  const second = await router.handle({ method: 'GET', path: '/api/returns', query: { limit: '10', offset: '20' } });
+  assert.equal(second.body.items.length, 5);
+  const capped = await router.handle({ method: 'GET', path: '/api/returns', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 25);
+});

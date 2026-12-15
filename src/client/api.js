@@ -220,8 +220,8 @@ export async function deleteWishlist(id) {
 }
 
 /** @returns {Promise<import('../shared/types.js').ReturnRequest[]>} */
-export async function listReturns() {
-  return (await fetch(base + '/api/returns')).json();
+export async function listReturns({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/returns?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getReturnRequest(id) {
