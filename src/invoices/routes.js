@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import * as orders from '../orders/store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
 
@@ -19,6 +20,11 @@ export function mountInvoices(router) {
     const field = missingField('invoices', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });
     send(res, 201, store.create(req.body));
+  });
+  router.post('/api/invoices/from-order', (req, res) => {
+    const order = orders.get(req.body && req.body.orderId);
+    if (!order) return send(res, 404, { error: 'order not found' });
+    send(res, 201, store.create({ orderId: order.id, amount: order.total }));
   });
   router.delete('/api/invoices/:id', (req, res) => {
     if (!store.remove(req.params.id)) return send(res, 404, { error: 'invoice not found' });
