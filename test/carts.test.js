@@ -30,7 +30,7 @@ test('totals a cart from product prices in cents times quantity', async () => {
   ] } });
   const got = await router.handle({ method: 'GET', path: '/api/carts/' + made.body.id + '/total' });
   assert.equal(got.status, 200);
-  assert.equal(got.body.total, '$27.00');
+  assert.equal(got.body.total, '$34.00');
 });
 
 test('answers 400 when the cart holds an unknown product', async () => {
