@@ -82,8 +82,11 @@ export async function createOrder(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Cart[]>} */
-export async function listCarts() {
-  return (await fetch(base + '/api/carts')).json();
+export async function listCarts({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  return (await fetch(base + '/api/carts?' + qs)).json();
 }
 
 export async function getCart(id) {
