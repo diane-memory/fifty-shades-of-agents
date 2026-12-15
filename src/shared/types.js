@@ -188,3 +188,22 @@ export function missingField(resource, body) {
   }
   return null;
 }
+
+/**
+ * The first field that is missing (when required) or present with the wrong type, or null.
+ * @param {string} resource
+ * @param {object} body
+ * @returns {string|null}
+ */
+export function badField(resource, body) {
+  for (const [field, spec] of Object.entries(SHAPES[resource])) {
+    const value = body?.[field];
+    if (value === undefined) {
+      if (spec.required) return field;
+      continue;
+    }
+    const ok = spec.type === 'array' ? Array.isArray(value) : typeof value === spec.type;
+    if (!ok) return field;
+  }
+  return null;
+}

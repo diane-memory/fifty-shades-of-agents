@@ -11,6 +11,19 @@ beforeEach(() => {
   mountShipments(router);
 });
 
+test('answers 400 with the field when orderId is missing', async () => {
+  const res = await router.handle({ method: 'POST', path: '/api/shipments', body: { carrier: 'x' } });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.field, 'orderId');
+  assert.ok(res.body.error);
+});
+
+test('answers 400 with the field when carrier has the wrong type', async () => {
+  const res = await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: 'x', carrier: 7 } });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.field, 'carrier');
+});
+
 test('creates and reads a shipment', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: "x", carrier: "x" } });
   assert.equal(made.status, 201);
