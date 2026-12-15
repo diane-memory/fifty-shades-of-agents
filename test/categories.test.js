@@ -42,3 +42,24 @@ test('deletes a category, then answers 404 for it', async () => {
   const again = await router.handle({ method: 'DELETE', path: '/api/categories/' + made.body.id });
   assert.equal(again.status, 404);
 });
+
+test('lists the names from the root down to a category', async () => {
+  const root = await router.handle({ method: 'POST', path: '/api/categories', body: { name: 'root' } });
+  const mid = await router.handle({ method: 'POST', path: '/api/categories', body: { name: 'mid', parentId: root.body.id } });
+  const leaf = await router.handle({ method: 'POST', path: '/api/categories', body: { name: 'leaf', parentId: mid.body.id } });
+  const got = await router.handle({ method: 'GET', path: '/api/categories/' + leaf.body.id + '/path' });
+  assert.equal(got.status, 200);
+  assert.deepEqual(got.body, ['root', 'mid', 'leaf']);
+});
+
+test('answers 404 for the path of an unknown category', async () => {
+  const got = await router.handle({ method: 'GET', path: '/api/categories/nope/path' });
+  assert.equal(got.status, 404);
+});
+
+test('rejects a parentId that would close a cycle with 409', async () => {
+  const a = await router.handle({ method: 'POST', path: '/api/categories', body: { name: 'a' } });
+  const b = await router.handle({ method: 'POST', path: '/api/categories', body: { name: 'b', parentId: a.body.id } });
+  const loop = await router.handle({ method: 'POST', path: '/api/categories', body: { id: a.body.id, name: 'a2', parentId: b.body.id } });
+  assert.equal(loop.status, 409);
+});
