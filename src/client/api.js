@@ -45,6 +45,10 @@ export async function getOrder(id) {
   return (await fetch(base + '/api/orders/' + id)).json();
 }
 
+export async function deleteOrder(id) {
+  return (await fetch(base + '/api/orders/' + id, { method: 'DELETE' })).status;
+}
+
 export async function createOrder(data) {
   return (await fetch(base + '/api/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
