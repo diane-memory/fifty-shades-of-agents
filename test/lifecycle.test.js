@@ -6,7 +6,7 @@ test('a user registers, buys, pays, and the order ships and is delivered', async
   const api = app();
   const call = (method, path, body) => api.handle({ method, path, body });
 
-  const user = await call('POST', '/api/users', { name: 'Ada', email: 'ada@example.com' });
+  const user = await call('POST', '/api/users', { fullName: 'Ada', email: 'ada@example.com' });
   assert.equal(user.status, 201);
 
   const product = await call('POST', '/api/products', { name: 'Lamp', price: 1250 });
