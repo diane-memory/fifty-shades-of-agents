@@ -26,6 +26,12 @@ import * as invoices from './invoices/store.js';
 import * as payments from './payments/store.js';
 import * as refunds from './refunds/store.js';
 import * as inventory from './inventory/store.js';
+import * as users from './users/store.js';
+import * as carts from './carts/store.js';
+import * as wishlists from './wishlists/store.js';
+import * as addresses from './addresses/store.js';
+import * as sessions from './sessions/store.js';
+import * as notifications from './notifications/store.js';
 import { send } from './shared/http.js';
 
 /** Approves a return: refunds the order's payments in full and restocks the items. */
@@ -49,10 +55,27 @@ function approveReturn(router) {
   });
 }
 
+/**
+ * Deletes a user together with their carts, wishlists, addresses, sessions and notifications.
+ * Orders stay. Registered before mountUsers, which would otherwise match the route first.
+ */
+function deleteUserWithChildren(router) {
+  router.delete('/api/users/:id', (req, res) => {
+    const id = req.params.id;
+    if (!users.get(id)) return send(res, 404, { error: 'user not found' });
+    for (const store of [carts, wishlists, addresses, sessions, notifications]) {
+      for (const row of store.list().filter((r) => r.userId === id)) store.remove(row.id);
+    }
+    users.remove(id);
+    send(res, 204, null);
+  });
+}
+
 /** The whole API on one router. */
 export function app() {
   const router = createRouter();
   approveReturn(router);
+  deleteUserWithChildren(router);
   mountUsers(router);
   mountProducts(router);
   mountOrders(router);
