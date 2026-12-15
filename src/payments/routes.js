@@ -1,6 +1,17 @@
 import * as store from './store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
+import * as invoices from '../invoices/store.js';
+
+/** Marks the invoice paid once the payments recorded against it cover its amount. */
+function settleInvoice(invoiceId) {
+  const invoice = invoices.get(String(invoiceId));
+  if (!invoice) return;
+  const paid = store.list()
+    .filter(p => p.invoiceId === invoice.id)
+    .reduce((sum, p) => sum + Number(p.amount), 0);
+  if (paid >= Number(invoice.amount)) invoice.paid = true;
+}
 
 /** Mounts /api/payments on the router. */
 export function mountPayments(router) {
@@ -18,7 +29,9 @@ export function mountPayments(router) {
   router.post('/api/payments', (req, res) => {
     const field = missingField('payments', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });
-    send(res, 201, store.create(req.body));
+    const made = store.create(req.body);
+    settleInvoice(req.body.invoiceId);
+    send(res, 201, made);
   });
   router.delete('/api/payments/:id', (req, res) => {
     if (!store.remove(req.params.id)) return send(res, 404, { error: 'payment not found' });

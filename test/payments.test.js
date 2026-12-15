@@ -3,12 +3,33 @@ import assert from 'node:assert/strict';
 import { createRouter } from '../src/shared/http.js';
 import { mountPayments } from '../src/payments/routes.js';
 import * as store from '../src/payments/store.js';
+import * as invoices from '../src/invoices/store.js';
 
 let router;
 beforeEach(() => {
   store.reset();
+  invoices.reset();
   router = createRouter();
   mountPayments(router);
+});
+
+test('marks the invoice paid when a payment covers its full amount', async () => {
+  const inv = invoices.create({ orderId: 'o1', amount: 100, paid: false });
+  await router.handle({ method: 'POST', path: '/api/payments', body: { invoiceId: inv.id, amount: 100 } });
+  assert.equal(invoices.get(inv.id).paid, true);
+});
+
+test('leaves the invoice unpaid after a partial payment', async () => {
+  const inv = invoices.create({ orderId: 'o1', amount: 100, paid: false });
+  await router.handle({ method: 'POST', path: '/api/payments', body: { invoiceId: inv.id, amount: 40 } });
+  assert.equal(invoices.get(inv.id).paid, false);
+});
+
+test('marks the invoice paid once partial payments add up to its amount', async () => {
+  const inv = invoices.create({ orderId: 'o1', amount: 100, paid: false });
+  await router.handle({ method: 'POST', path: '/api/payments', body: { invoiceId: inv.id, amount: 60 } });
+  await router.handle({ method: 'POST', path: '/api/payments', body: { invoiceId: inv.id, amount: 40 } });
+  assert.equal(invoices.get(inv.id).paid, true);
 });
 
 test('creates and reads a payment', async () => {
