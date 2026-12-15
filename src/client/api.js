@@ -197,9 +197,13 @@ export async function createWishlist(data) {
   return (await fetch(base + '/api/wishlists', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
-/** @returns {Promise<import('../shared/types.js').ReturnRequest[]>} */
-export async function listReturns() {
-  return (await fetch(base + '/api/returns')).json();
+/** @returns {Promise<{items: import('../shared/types.js').ReturnRequest[], total: number}>} */
+export async function listReturns({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/returns' + (q ? '?' + q : ''))).json();
 }
 
 export async function getReturnRequest(id) {
