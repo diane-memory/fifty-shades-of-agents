@@ -205,8 +205,9 @@ export async function createReturnRequest(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Supplier[]>} */
-export async function listSuppliers() {
-  return (await fetch(base + '/api/suppliers')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Supplier[], total: number}>} */
+export async function listSuppliers({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/suppliers?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getSupplier(id) {

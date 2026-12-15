@@ -11,6 +11,20 @@ beforeEach(() => {
   mountSuppliers(router);
 });
 
+test('paginates the supplier list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/suppliers', body: { name: 's' + i } });
+  }
+  const first = await router.handle({ method: 'GET', path: '/api/suppliers' });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.total, 25);
+  assert.equal(first.body.items.length, 20);
+  const second = await router.handle({ method: 'GET', path: '/api/suppliers', query: { limit: '10', offset: '20' } });
+  assert.equal(second.body.items.length, 5);
+  const capped = await router.handle({ method: 'GET', path: '/api/suppliers', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 25);
+});
+
 test('creates and reads a supplier', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/suppliers', body: { name: "x", email: "x" } });
   assert.equal(made.status, 201);
