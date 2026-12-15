@@ -7,7 +7,11 @@ const COUNTRY = /^[A-Z]{2}$/;
 
 /** Mounts /api/addresses and /api/users/:id/addresses on the router. */
 export function mountAddresses(router) {
-  router.get('/api/addresses', (req, res) => send(res, 200, store.list()));
+  router.get('/api/addresses', (req, res) => {
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+    const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+    send(res, 200, store.list({ limit, offset }));
+  });
   router.get('/api/addresses/:id', (req, res) => {
     const row = store.get(req.params.id);
     if (!row) return send(res, 404, { error: 'address not found' });

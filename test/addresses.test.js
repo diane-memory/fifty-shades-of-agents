@@ -29,7 +29,20 @@ test('rejects a country that is not a two-letter upper-case code', async () => {
     const res = await router.handle({ method: 'POST', path: '/api/addresses', body: { userId: 'x', line1: 'x', city: 'x', country } });
     assert.equal(res.status, 400, country);
   }
-  assert.equal(store.list().length, 0);
+  assert.equal(store.list().total, 0);
+});
+
+test('pages the address list, 20 by default and at most 100', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/addresses', body: { userId: 'x', line1: 'a' + i, city: 'x', country: 'US' } });
+  }
+  const def = await router.handle({ method: 'GET', path: '/api/addresses' });
+  assert.equal(def.body.items.length, 20);
+  assert.equal(def.body.total, 25);
+  const page = await router.handle({ method: 'GET', path: '/api/addresses', query: { limit: '5', offset: '23' } });
+  assert.deepEqual(page.body.items.map((a) => a.line1), ['a23', 'a24']);
+  const capped = await router.handle({ method: 'GET', path: '/api/addresses', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 25);
 });
 
 test('lists the addresses of one user', async () => {

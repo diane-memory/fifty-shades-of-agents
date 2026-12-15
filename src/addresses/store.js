@@ -18,13 +18,15 @@ export function remove(id) {
   return rows.delete(id);
 }
 
-export function list() {
-  return [...rows.values()];
+/** One page of addresses: { items, total }. */
+export function list({ limit = 20, offset = 0 } = {}) {
+  const all = [...rows.values()];
+  return { items: all.slice(offset, offset + limit), total: all.length };
 }
 
 /** The addresses of one user. */
 export function listForUser(userId) {
-  return list().filter((row) => row.userId === userId);
+  return [...rows.values()].filter((row) => row.userId === userId);
 }
 
 export function reset() {
