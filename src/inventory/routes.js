@@ -1,6 +1,6 @@
 import * as store from './store.js';
-import { send } from '../shared/http.js';
-import { missingField } from '../shared/types.js';
+import { send, sendError } from '../shared/http.js';
+import { missingField, wrongTypeField } from '../shared/types.js';
 
 /** Mounts /api/inventory on the router. */
 export function mountInventory(router) {
@@ -26,7 +26,9 @@ export function mountInventory(router) {
   });
   router.post('/api/inventory', (req, res) => {
     const field = missingField('inventory', req.body);
-    if (field) return send(res, 400, { error: 'missing ' + field });
+    if (field) return sendError(res, 400, 'missing ' + field, field);
+    const badType = wrongTypeField('inventory', req.body);
+    if (badType) return sendError(res, 400, 'wrong type for ' + badType, badType);
     send(res, 201, store.create(req.body));
   });
   router.delete('/api/inventory/:id', (req, res) => {

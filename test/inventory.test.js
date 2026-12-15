@@ -69,3 +69,16 @@ test('reserve answers 404 for an unknown product and 400 for a bad body', async 
   const badQty = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { productId: 'p1', qty: 0 } });
   assert.equal(badQty.status, 400);
 });
+
+test('answers 400 with the field when a required inventory field is missing or has the wrong type', async () => {
+  const noQty = await router.handle({ method: 'POST', path: '/api/inventory', body: { productId: 'p1' } });
+  assert.equal(noQty.status, 400);
+  assert.equal(noQty.body.field, 'qty');
+  const strQty = await router.handle({ method: 'POST', path: '/api/inventory', body: { productId: 'p1', qty: '3' } });
+  assert.equal(strQty.status, 400);
+  assert.equal(strQty.body.field, 'qty');
+  const noProduct = await router.handle({ method: 'POST', path: '/api/inventory', body: { qty: 3 } });
+  assert.equal(noProduct.body.field, 'productId');
+  const ok = await router.handle({ method: 'POST', path: '/api/inventory', body: { productId: 'p1', qty: 3 } });
+  assert.equal(ok.status, 201);
+});
