@@ -309,6 +309,10 @@ export async function createSupplier(data) {
   return (await fetchWithRetry(base + '/api/suppliers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+export async function deleteSupplier(id) {
+  return (await fetchWithRetry(base + '/api/suppliers/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<{items: import('../shared/types.js').Warehouse[], total: number}>} */
 export async function listWarehouses({ limit, offset } = {}) {
   const qs = new URLSearchParams();
