@@ -364,6 +364,10 @@ export async function createWarehouse(data) {
   return (await fetch(base + '/api/warehouses', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+export async function deleteWarehouse(id) {
+  return (await fetch(base + '/api/warehouses/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Notification[]>} */
 /** @returns {Promise<{items: import('../shared/types.js').Notification[], total: number}>} */
 export async function listNotifications({ limit, offset } = {}) {
