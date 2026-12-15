@@ -57,10 +57,10 @@ test('deletes a review and answers 404 once it is gone', async () => {
 
 test('paginates the review list with limit and offset', async () => {
   for (let i = 0; i < 5; i++) {
-    await router.handle({ method: 'POST', path: '/api/reviews', body: { productId: 'x', rating: i } });
+    await router.handle({ method: 'POST', path: '/api/reviews', body: { productId: 'x', rating: i + 1 } });
   }
   const page = await router.handle({ method: 'GET', path: '/api/reviews', query: { limit: '2', offset: '1' } });
   assert.equal(page.status, 200);
   assert.equal(page.body.total, 5);
-  assert.deepEqual(page.body.items.map(r => r.rating), [1, 2]);
+  assert.deepEqual(page.body.items.map(r => r.rating), [2, 3]);
 });
