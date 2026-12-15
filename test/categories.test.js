@@ -19,6 +19,17 @@ test('creates and reads a category', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('paginates the category list with limit and offset', async () => {
+  for (let i = 0; i < 5; i++) {
+    await router.handle({ method: 'POST', path: '/api/categories', body: { name: 'c' + i } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/categories', query: { limit: '2', offset: '1' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 5);
+  assert.equal(page.body.items.length, 2);
+  assert.equal(page.body.items[0].name, 'c1');
+});
+
 test('answers 404 for an unknown category', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/categories/nope' });
   assert.equal(got.status, 404);
