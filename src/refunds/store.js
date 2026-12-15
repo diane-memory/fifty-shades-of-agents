@@ -22,6 +22,11 @@ export function list() {
   return [...rows.values()];
 }
 
+/** @returns {number} the total already refunded from a payment */
+export function refundedFor(paymentId) {
+  return list().filter((r) => r.paymentId === paymentId).reduce((sum, r) => sum + r.amount, 0);
+}
+
 export function reset() {
   rows.clear();
   next = 1;

@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import * as payments from '../payments/store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
 
@@ -13,6 +14,11 @@ export function mountRefunds(router) {
   router.post('/api/refunds', (req, res) => {
     const field = missingField('refunds', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });
+    const payment = payments.get(req.body.paymentId);
+    if (payment) {
+      const left = payment.amount - store.refundedFor(req.body.paymentId);
+      if (req.body.amount > left) return send(res, 409, { error: 'refund exceeds remaining payment amount of ' + left });
+    }
     send(res, 201, store.create(req.body));
   });
   router.delete('/api/refunds/:id', (req, res) => {
