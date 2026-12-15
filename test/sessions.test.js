@@ -50,3 +50,16 @@ test('pages GET /api/sessions with limit and offset', async () => {
   assert.equal(page.body.total, 5);
   assert.deepEqual(page.body.items.map((s) => s.userId), ['u2', 'u3']);
 });
+
+test('answers 400 with the field when userId is missing', async () => {
+  const res = await router.handle({ method: 'POST', path: '/api/sessions', body: { token: 'x' } });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.field, 'userId');
+  assert.ok(res.body.error);
+});
+
+test('answers 400 with the field when userId has the wrong type', async () => {
+  const res = await router.handle({ method: 'POST', path: '/api/sessions', body: { userId: 7 } });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.field, 'userId');
+});
