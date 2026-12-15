@@ -24,6 +24,14 @@ test('answers 404 for an unknown review', async () => {
   assert.equal(got.status, 404);
 });
 
+test('deletes a review and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/reviews', body: { productId: 'x', rating: 1 } });
+  const removed = await router.handle({ method: 'DELETE', path: '/api/reviews/' + made.body.id });
+  assert.equal(removed.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/reviews/' + made.body.id });
+  assert.equal(again.status, 404);
+});
+
 test('paginates the review list with limit and offset', async () => {
   for (let i = 0; i < 5; i++) {
     await router.handle({ method: 'POST', path: '/api/reviews', body: { productId: 'x', rating: i } });
