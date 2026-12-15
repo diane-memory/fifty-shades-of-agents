@@ -344,8 +344,8 @@ export function deleteDiscount(id) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Session[]>} */
-export async function listSessions() {
-  return (await fetch(base + '/api/sessions')).json();
+export async function listSessions({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/sessions?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getSession(id) {
