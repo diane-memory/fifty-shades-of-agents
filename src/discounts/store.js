@@ -17,6 +17,16 @@ export function list() {
   return [...rows.values()];
 }
 
+/** @returns {import('../shared/types.js').Discount|null} the discount with the largest percent for a product. */
+export function bestForProduct(productId) {
+  let best = null;
+  for (const row of rows.values()) {
+    if (row.productId !== productId) continue;
+    if (!best || row.percent > best.percent) best = row;
+  }
+  return best;
+}
+
 export function reset() {
   rows.clear();
   next = 1;

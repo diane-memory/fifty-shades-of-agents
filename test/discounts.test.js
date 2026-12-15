@@ -3,12 +3,35 @@ import assert from 'node:assert/strict';
 import { createRouter } from '../src/shared/http.js';
 import { mountDiscounts } from '../src/discounts/routes.js';
 import * as store from '../src/discounts/store.js';
+import * as products from '../src/products/store.js';
 
 let router;
 beforeEach(() => {
   store.reset();
+  products.reset();
   router = createRouter();
   mountDiscounts(router);
+});
+
+test('product price is the base price when no discount applies', async () => {
+  const p = products.create({ name: 'mug', price: 1250 });
+  const got = await router.handle({ method: 'GET', path: `/api/products/${p.id}/price` });
+  assert.equal(got.status, 200);
+  assert.deepEqual(got.body, { cents: 1250, price: '$12.50' });
+});
+
+test('product price uses the best discount percent', async () => {
+  const p = products.create({ name: 'mug', price: 1000 });
+  store.create({ productId: p.id, percent: 10 });
+  store.create({ productId: p.id, percent: 25 });
+  store.create({ productId: 'other', percent: 90 });
+  const got = await router.handle({ method: 'GET', path: `/api/products/${p.id}/price` });
+  assert.deepEqual(got.body, { cents: 750, price: '$7.50' });
+});
+
+test('answers 404 for an unknown product price', async () => {
+  const got = await router.handle({ method: 'GET', path: '/api/products/nope/price' });
+  assert.equal(got.status, 404);
 });
 
 test('creates and reads a discount', async () => {

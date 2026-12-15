@@ -1,9 +1,18 @@
 import * as store from './store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
+import { formatPrice } from '../shared/money.js';
+import * as products from '../products/store.js';
 
-/** Mounts /api/discounts on the router. */
+/** Mounts /api/discounts and /api/products/:id/price on the router. */
 export function mountDiscounts(router) {
+  router.get('/api/products/:id/price', (req, res) => {
+    const product = products.get(req.params.id);
+    if (!product) return send(res, 404, { error: 'product not found' });
+    const best = store.bestForProduct(product.id);
+    const cents = best ? Math.round((product.price * (100 - best.percent)) / 100) : product.price;
+    send(res, 200, { cents, price: formatPrice(cents) });
+  });
   router.get('/api/discounts', (req, res) => send(res, 200, store.list()));
   router.get('/api/discounts/:id', (req, res) => {
     const row = store.get(req.params.id);
