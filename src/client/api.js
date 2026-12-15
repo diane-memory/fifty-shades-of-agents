@@ -151,6 +151,11 @@ export async function deleteShipment(id) {
   return (await fetch(base + '/api/shipments/' + id, { method: 'DELETE' })).status;
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteSupplier(id) {
+  return (await fetch(base + '/api/suppliers/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<{items: import('../shared/types.js').Coupon[], total: number}>} */
 export async function listCoupons({ limit, offset } = {}) {
   const qs = new URLSearchParams();
