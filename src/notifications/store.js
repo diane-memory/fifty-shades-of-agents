@@ -17,6 +17,14 @@ export function list() {
   return [...rows.values()];
 }
 
+/** Marks a notification read; returns the row, or null when it does not exist. */
+export function markRead(id) {
+  const row = rows.get(id);
+  if (!row) return null;
+  row.read = true;
+  return row;
+}
+
 export function remove(id) {
   return rows.delete(id);
 }

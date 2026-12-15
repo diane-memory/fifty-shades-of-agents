@@ -34,6 +34,27 @@ test('answers 404 for an unknown notification', async () => {
   assert.equal(got.status, 404);
 });
 
+test('marks a notification read and answers 404 for an unknown one', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/notifications', body: { userId: 'x', text: 'x' } });
+  const read = await router.handle({ method: 'POST', path: '/api/notifications/' + made.body.id + '/read' });
+  assert.equal(read.status, 200);
+  assert.equal(read.body.read, true);
+  const missing = await router.handle({ method: 'POST', path: '/api/notifications/nope/read' });
+  assert.equal(missing.status, 404);
+});
+
+test('lists a user notifications, optionally only the unread ones', async () => {
+  const a = await router.handle({ method: 'POST', path: '/api/notifications', body: { userId: 'u1', text: 'a' } });
+  await router.handle({ method: 'POST', path: '/api/notifications', body: { userId: 'u1', text: 'b' } });
+  await router.handle({ method: 'POST', path: '/api/notifications', body: { userId: 'u2', text: 'c' } });
+  await router.handle({ method: 'POST', path: '/api/notifications/' + a.body.id + '/read' });
+  const all = await router.handle({ method: 'GET', path: '/api/users/u1/notifications' });
+  assert.equal(all.body.total, 2);
+  const unread = await router.handle({ method: 'GET', path: '/api/users/u1/notifications', query: { unread: '1' } });
+  assert.equal(unread.body.total, 1);
+  assert.equal(unread.body.items[0].text, 'b');
+});
+
 test('deletes a notification and answers 404 once it is gone', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/notifications', body: { userId: "x", text: "x" } });
   const gone = await router.handle({ method: 'DELETE', path: '/api/notifications/' + made.body.id });
