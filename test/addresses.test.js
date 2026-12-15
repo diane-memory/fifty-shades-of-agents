@@ -55,3 +55,11 @@ test('answers 404 for an unknown address', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/addresses/nope' });
   assert.equal(got.status, 404);
 });
+
+test('deletes an address, then answers 404 for it', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/addresses', body: { userId: 'x', line1: 'x', city: 'x', country: 'US' } });
+  const del = await router.handle({ method: 'DELETE', path: '/api/addresses/' + made.body.id });
+  assert.equal(del.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/addresses/' + made.body.id });
+  assert.equal(again.status, 404);
+});

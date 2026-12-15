@@ -26,4 +26,8 @@ export function mountAddresses(router) {
   router.get('/api/users/:id/addresses', (req, res) => {
     send(res, 200, store.list().filter((row) => row.userId === req.params.id));
   });
+  router.delete('/api/addresses/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'address not found' });
+    send(res, 204, null);
+  });
 }

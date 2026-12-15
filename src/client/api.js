@@ -174,6 +174,10 @@ export async function createAddress(data) {
   return (await fetch(base + '/api/addresses', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+export async function deleteAddress(id) {
+  await fetch(base + '/api/addresses/' + id, { method: 'DELETE' });
+}
+
 /** @returns {Promise<import('../shared/types.js').Wishlist[]>} */
 export async function listWishlists() {
   return (await fetch(base + '/api/wishlists')).json();
