@@ -24,6 +24,31 @@ test('answers 404 for an unknown order', async () => {
   assert.equal(got.status, 404);
 });
 
+test('moves an order pending -> paid -> shipped -> delivered', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/orders', body: { userId: 'x', items: [], total: 1 } });
+  const path = '/api/orders/' + made.body.id + '/status';
+  for (const status of ['paid', 'shipped', 'delivered']) {
+    const moved = await router.handle({ method: 'POST', path, body: { status } });
+    assert.equal(moved.status, 200);
+    assert.equal(moved.body.status, status);
+  }
+});
+
+test('answers 409 for a skipped or backward status move', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/orders', body: { userId: 'x', items: [], total: 1 } });
+  const path = '/api/orders/' + made.body.id + '/status';
+  const skipped = await router.handle({ method: 'POST', path, body: { status: 'shipped' } });
+  assert.equal(skipped.status, 409);
+  await router.handle({ method: 'POST', path, body: { status: 'paid' } });
+  const backward = await router.handle({ method: 'POST', path, body: { status: 'pending' } });
+  assert.equal(backward.status, 409);
+});
+
+test('answers 404 when changing the status of an unknown order', async () => {
+  const moved = await router.handle({ method: 'POST', path: '/api/orders/nope/status', body: { status: 'paid' } });
+  assert.equal(moved.status, 404);
+});
+
 test('deletes an order with 204, then answers 404', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/orders', body: { userId: 'x', items: [], total: 1 } });
   const gone = await router.handle({ method: 'DELETE', path: '/api/orders/' + made.body.id });

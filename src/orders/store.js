@@ -13,6 +13,14 @@ export function get(id) {
   return rows.get(id) || null;
 }
 
+/** Merges a patch into a row. @returns the updated row, or null when missing. */
+export function update(id, patch) {
+  const row = rows.get(id);
+  if (!row) return null;
+  Object.assign(row, patch);
+  return row;
+}
+
 /** @returns {boolean} true when a row was removed. */
 export function remove(id) {
   return rows.delete(id);
