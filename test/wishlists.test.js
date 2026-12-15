@@ -3,12 +3,32 @@ import assert from 'node:assert/strict';
 import { createRouter } from '../src/shared/http.js';
 import { mountWishlists } from '../src/wishlists/routes.js';
 import * as store from '../src/wishlists/store.js';
+import * as carts from '../src/carts/store.js';
 
 let router;
 beforeEach(() => {
   store.reset();
   router = createRouter();
   mountWishlists(router);
+});
+
+test('moves wishlist products into a cart and empties the wishlist', async () => {
+  carts.reset();
+  const cart = carts.create({ userId: 'u1', items: [] });
+  const made = await router.handle({ method: 'POST', path: '/api/wishlists', body: { userId: 'u1', productIds: ['p1', 'p2'] } });
+  const res = await router.handle({ method: 'POST', path: '/api/wishlists/' + made.body.id + '/move-to-cart', body: { cartId: cart.id } });
+  assert.equal(res.status, 200);
+  assert.deepEqual(cart.items, [{ productId: 'p1', qty: 1 }, { productId: 'p2', qty: 1 }]);
+  assert.deepEqual(store.get(made.body.id).productIds, []);
+});
+
+test('answers 404 when moving to an unknown cart or from an unknown wishlist', async () => {
+  carts.reset();
+  const made = await router.handle({ method: 'POST', path: '/api/wishlists', body: { userId: 'u1', productIds: ['p1'] } });
+  const noCart = await router.handle({ method: 'POST', path: '/api/wishlists/' + made.body.id + '/move-to-cart', body: { cartId: 'nope' } });
+  assert.equal(noCart.status, 404);
+  const noList = await router.handle({ method: 'POST', path: '/api/wishlists/nope/move-to-cart', body: { cartId: 'nope' } });
+  assert.equal(noList.status, 404);
 });
 
 test('creates and reads a wishlist', async () => {
