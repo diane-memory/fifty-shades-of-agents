@@ -12,7 +12,7 @@ beforeEach(() => {
 });
 
 test('creates and reads a user', async () => {
-  const made = await router.handle({ method: 'POST', path: '/api/users', body: { name: "x", email: "x" } });
+  const made = await router.handle({ method: 'POST', path: '/api/users', body: { fullName: "x", email: "x" } });
   assert.equal(made.status, 201);
   const got = await router.handle({ method: 'GET', path: '/api/users/' + made.body.id });
   assert.equal(got.status, 200);
