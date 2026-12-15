@@ -54,3 +54,18 @@ test('defaults the shipment page size to 20 and caps it at 100', async () => {
   const capped = await router.handle({ method: 'GET', path: '/api/shipments', query: { limit: '500' } });
   assert.equal(capped.body.items.length, 25);
 });
+
+test('generates a tracking number from the carrier prefix and eight digits', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: 'o1', carrier: 'dhl express' } });
+  assert.equal(made.status, 201);
+  assert.match(made.body.trackingNumber, /^DHL\d{8}$/);
+});
+
+test('tracking numbers are unique across shipments', async () => {
+  const numbers = new Set();
+  for (let i = 0; i < 200; i++) {
+    const made = await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: 'o' + i, carrier: 'ups' } });
+    numbers.add(made.body.trackingNumber);
+  }
+  assert.equal(numbers.size, 200);
+});
