@@ -19,7 +19,7 @@ beforeEach(() => {
 });
 
 test('creates and reads a user', async () => {
-  const made = await router.handle({ method: 'POST', path: '/api/users', body: { name: "x", email: "x" } });
+  const made = await router.handle({ method: 'POST', path: '/api/users', body: { fullName: "x", email: "x" } });
   assert.equal(made.status, 201);
   const got = await router.handle({ method: 'GET', path: '/api/users/' + made.body.id });
   assert.equal(got.status, 200);
@@ -28,7 +28,7 @@ test('creates and reads a user', async () => {
 
 test('paginates the user list with limit and offset', async () => {
   for (let i = 0; i < 25; i++) {
-    await router.handle({ method: 'POST', path: '/api/users', body: { name: 'u' + i, email: 'u' + i + '@x.test' } });
+    await router.handle({ method: 'POST', path: '/api/users', body: { fullName: 'u' + i, email: 'u' + i + '@x.test' } });
   }
   const first = await router.handle({ method: 'GET', path: '/api/users' });
   assert.equal(first.status, 200);
@@ -65,7 +65,7 @@ test('deleting a user removes their carts, wishlists, addresses, sessions and no
 });
 
 test('deletes a user, then 404s on the same id', async () => {
-  const made = await router.handle({ method: 'POST', path: '/api/users', body: { name: "x", email: "x" } });
+  const made = await router.handle({ method: 'POST', path: '/api/users', body: { fullName: "x", email: "x" } });
   const gone = await router.handle({ method: 'DELETE', path: '/api/users/' + made.body.id });
   assert.equal(gone.status, 204);
   const again = await router.handle({ method: 'DELETE', path: '/api/users/' + made.body.id });

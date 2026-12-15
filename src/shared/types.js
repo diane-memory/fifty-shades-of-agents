@@ -1,7 +1,7 @@
 /**
  * @typedef {object} User
  * @property {string} id
- * @property {string} name
+ * @property {string} fullName
  * @property {string} email
  */
 
@@ -153,7 +153,7 @@
 
 /** The fields of each resource, used to validate what clients send. */
 export const SHAPES = {
-  users: { name: { type: 'string', required: true }, email: { type: 'string', required: true } },
+  users: { fullName: { type: 'string', required: true }, email: { type: 'string', required: true } },
   products: { name: { type: 'string', required: true }, price: { type: 'number', required: true }, stock: { type: 'number', required: false } },
   orders: { userId: { type: 'string', required: true }, items: { type: 'array', required: true }, total: { type: 'number', required: true }, status: { type: 'string', required: false } },
   carts: { userId: { type: 'string', required: true }, items: { type: 'array', required: true } },
