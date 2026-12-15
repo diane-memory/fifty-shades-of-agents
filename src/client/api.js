@@ -368,8 +368,12 @@ export async function deleteNotification(id) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Refund[]>} */
-export async function listRefunds() {
-  return (await fetch(base + '/api/refunds')).json();
+export async function listRefunds({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', String(limit));
+  if (offset !== undefined) qs.set('offset', String(offset));
+  const suffix = qs.toString() ? '?' + qs.toString() : '';
+  return (await fetch(base + '/api/refunds' + suffix)).json();
 }
 
 export async function getRefund(id) {
