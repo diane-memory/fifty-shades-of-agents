@@ -283,8 +283,8 @@ export async function createNotification(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Refund[]>} */
-export async function listRefunds() {
-  return (await fetch(base + '/api/refunds')).json();
+export async function listRefunds({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/refunds?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getRefund(id) {

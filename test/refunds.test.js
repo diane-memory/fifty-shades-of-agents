@@ -11,6 +11,16 @@ beforeEach(() => {
   mountRefunds(router);
 });
 
+test('paginates the refund list with limit and offset', async () => {
+  for (let i = 0; i < 3; i++) {
+    await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: 'x', amount: 1 } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/refunds', query: { limit: '2', offset: '2' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 3);
+  assert.equal(page.body.items.length, 1);
+});
+
 test('creates and reads a refund', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: "x", amount: 1 } });
   assert.equal(made.status, 201);
