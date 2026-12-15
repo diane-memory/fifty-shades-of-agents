@@ -9,6 +9,11 @@ export function create(data) {
   return row;
 }
 
+/** @returns {object|null} the user holding this email, if any */
+export function findByEmail(email) {
+  return [...rows.values()].find((r) => r.email === email) || null;
+}
+
 export function get(id) {
   return rows.get(id) || null;
 }

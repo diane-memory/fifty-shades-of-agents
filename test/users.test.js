@@ -30,6 +30,15 @@ test('pages the user list with limit and offset', async () => {
   assert.equal(page.body.items[0].name, 'n2');
 });
 
+test('answers 409 when the email is already in use', async () => {
+  await router.handle({ method: 'POST', path: '/api/users', body: { name: 'a', email: 'dup@x.io' } });
+  const dup = await router.handle({ method: 'POST', path: '/api/users', body: { name: 'b', email: 'dup@x.io' } });
+  assert.equal(dup.status, 409);
+  assert.deepEqual(dup.body, { error: 'email already in use', field: 'email' });
+  const page = await router.handle({ method: 'GET', path: '/api/users' });
+  assert.equal(page.body.total, 1);
+});
+
 test('answers 404 for an unknown user', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/users/nope' });
   assert.equal(got.status, 404);
