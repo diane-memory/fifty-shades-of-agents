@@ -174,6 +174,11 @@ export async function createPayment(data) {
   return (await fetch(base + '/api/payments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 on success, 404 when missing. */
+export async function deletePayment(id) {
+  return (await fetch(base + '/api/payments/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Category[]>} */
 export async function listCategories({ limit = 20, offset = 0 } = {}) {
   return (await fetch(base + '/api/categories?limit=' + limit + '&offset=' + offset)).json();

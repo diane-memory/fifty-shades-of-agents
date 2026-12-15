@@ -33,3 +33,13 @@ test('paginates the payment list with limit and offset', async () => {
   assert.equal(page.body.total, 5);
   assert.deepEqual(page.body.items.map(r => r.amount), [1, 2]);
 });
+
+test('deletes a payment and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/payments', body: { invoiceId: "x", amount: 1 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/payments/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const got = await router.handle({ method: 'GET', path: '/api/payments/' + made.body.id });
+  assert.equal(got.status, 404);
+  const again = await router.handle({ method: 'DELETE', path: '/api/payments/' + made.body.id });
+  assert.equal(again.status, 404);
+});
