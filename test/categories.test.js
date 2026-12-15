@@ -19,6 +19,27 @@ test('creates and reads a category', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('pages the category list with limit and offset', async () => {
+  for (let i = 0; i < 5; i++) {
+    await router.handle({ method: 'POST', path: '/api/categories', body: { name: 'c' + i } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/categories', query: { limit: '2', offset: '1' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 5);
+  assert.deepEqual(page.body.items.map((c) => c.name), ['c1', 'c2']);
+});
+
+test('defaults to 20 items and caps limit at 100', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/categories', body: { name: 'c' + i } });
+  }
+  const def = await router.handle({ method: 'GET', path: '/api/categories' });
+  assert.equal(def.body.items.length, 20);
+  assert.equal(def.body.total, 25);
+  const big = await router.handle({ method: 'GET', path: '/api/categories', query: { limit: '500' } });
+  assert.equal(big.body.items.length, 25);
+});
+
 test('answers 404 for an unknown category', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/categories/nope' });
   assert.equal(got.status, 404);
