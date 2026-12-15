@@ -1,3 +1,5 @@
+import * as inventory from '../inventory/store.js';
+
 /** In-memory store of warehouses. */
 const rows = new Map();
 let next = 1;
@@ -15,6 +17,25 @@ export function get(id) {
 
 export function list() {
   return [...rows.values()];
+}
+
+/**
+ * Stock held in a warehouse (inventory items with a matching warehouseId)
+ * compared with its capacity. Null when the warehouse does not exist.
+ */
+export function usage(id) {
+  const row = rows.get(id);
+  if (!row) return null;
+  const stored = inventory.list()
+    .filter((item) => item.warehouseId === id)
+    .reduce((sum, item) => sum + item.qty, 0);
+  return {
+    warehouseId: id,
+    capacity: row.capacity,
+    stored,
+    remaining: row.capacity - stored,
+    utilization: row.capacity > 0 ? stored / row.capacity : 0,
+  };
 }
 
 export function reset() {

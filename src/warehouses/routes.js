@@ -10,6 +10,11 @@ export function mountWarehouses(router) {
     if (!row) return send(res, 404, { error: 'warehouse not found' });
     send(res, 200, row);
   });
+  router.get('/api/warehouses/:id/usage', (req, res) => {
+    const usage = store.usage(req.params.id);
+    if (!usage) return send(res, 404, { error: 'warehouse not found' });
+    send(res, 200, usage);
+  });
   router.post('/api/warehouses', (req, res) => {
     const field = missingField('warehouses', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });
