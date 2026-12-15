@@ -58,6 +58,22 @@ test('answers 400 with the field when a required field is missing or has the wro
   assert.equal(store.list().total, 0);
 });
 
+test('patches only the known fields of an address, validating the result', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/addresses', body: { userId: 'x', line1: 'a', city: 'x', country: 'US' } });
+  const id = made.body.id;
+  const ok = await router.handle({ method: 'PATCH', path: '/api/addresses/' + id, body: { city: 'Lyon', country: 'FR', id: '999', userId: 'y' } });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(ok.body, { id, userId: 'y', line1: 'a', city: 'Lyon', country: 'FR' });
+  const bad = await router.handle({ method: 'PATCH', path: '/api/addresses/' + id, body: { country: 'fr' } });
+  assert.equal(bad.status, 400);
+  assert.equal(bad.body.field, 'country');
+  const wrong = await router.handle({ method: 'PATCH', path: '/api/addresses/' + id, body: { line1: null } });
+  assert.equal(wrong.body.field, 'line1');
+  assert.equal(store.get(id).country, 'FR');
+  const missing = await router.handle({ method: 'PATCH', path: '/api/addresses/nope', body: { city: 'x' } });
+  assert.equal(missing.status, 404);
+});
+
 test('lists the addresses of one user', async () => {
   await router.handle({ method: 'POST', path: '/api/addresses', body: { userId: '7', line1: 'a', city: 'x', country: 'FR' } });
   await router.handle({ method: 'POST', path: '/api/addresses', body: { userId: '8', line1: 'b', city: 'x', country: 'DE' } });

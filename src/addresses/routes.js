@@ -1,6 +1,6 @@
 import * as store from './store.js';
 import { send, sendError } from '../shared/http.js';
-import { badField } from '../shared/types.js';
+import { SHAPES, badField } from '../shared/types.js';
 
 /** A country is a two-letter upper-case code, e.g. "US". */
 const COUNTRY = /^[A-Z]{2}$/;
@@ -23,6 +23,16 @@ export function mountAddresses(router) {
     if (field) return sendError(res, 400, 'invalid ' + field, field);
     if (!COUNTRY.test(req.body.country)) return sendError(res, 400, 'country must be a two-letter upper-case code', 'country');
     send(res, 201, store.create(req.body));
+  });
+  router.patch('/api/addresses/:id', (req, res) => {
+    const existing = store.get(req.params.id);
+    if (!existing) return send(res, 404, { error: 'address not found' });
+    const patch = Object.fromEntries(Object.entries(req.body || {}).filter(([k]) => k in SHAPES.addresses));
+    const merged = { ...existing, ...patch };
+    const field = badField('addresses', merged);
+    if (field) return sendError(res, 400, 'invalid ' + field, field);
+    if (!COUNTRY.test(merged.country)) return sendError(res, 400, 'country must be a two-letter upper-case code', 'country');
+    send(res, 200, store.update(req.params.id, patch));
   });
   router.delete('/api/addresses/:id', (req, res) => {
     if (!store.remove(req.params.id)) return send(res, 404, { error: 'address not found' });
