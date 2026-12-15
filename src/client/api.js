@@ -1,22 +1,46 @@
 /** The client the web app uses. `base` is the API's origin. */
 const base = '';
 
+/** Waits between GET retries: 100, 200, then 400 ms. */
+const retryDelays = [100, 200, 400];
+
+/**
+ * Calls fetch. GET requests are retried on network errors and 5xx answers;
+ * POST, PATCH and DELETE are sent once, since repeating them could repeat their effect.
+ */
+export async function fetchWithRetry(url, init = {}) {
+  const retriable = (init.method ?? 'GET') === 'GET';
+  for (let attempt = 0; ; attempt++) {
+    const canRetry = retriable && attempt < retryDelays.length;
+    let res;
+    try {
+      res = await fetch(url, init);
+    } catch (err) {
+      if (!canRetry) throw err;
+      await new Promise((done) => setTimeout(done, retryDelays[attempt]));
+      continue;
+    }
+    if (res.status < 500 || !canRetry) return res;
+    await new Promise((done) => setTimeout(done, retryDelays[attempt]));
+  }
+}
+
 /** @returns {Promise<import('../shared/types.js').User[]>} */
 export async function listUsers() {
-  return (await fetch(base + '/api/users')).json();
+  return (await fetchWithRetry(base + '/api/users')).json();
 }
 
 export async function getUser(id) {
-  return (await fetch(base + '/api/users/' + id)).json();
+  return (await fetchWithRetry(base + '/api/users/' + id)).json();
 }
 
 export async function createUser(data) {
-  return (await fetch(base + '/api/users', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/users', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
 export async function deleteUser(id) {
-  return (await fetch(base + '/api/users/' + id, { method: 'DELETE' })).status;
+  return (await fetchWithRetry(base + '/api/users/' + id, { method: 'DELETE' })).status;
 }
 
 /** @returns {Promise<{items: import('../shared/types.js').Product[], total: number}>} */
@@ -25,45 +49,45 @@ export async function listProducts({ limit, offset } = {}) {
   if (limit != null) qs.set('limit', limit);
   if (offset != null) qs.set('offset', offset);
   const q = qs.toString();
-  return (await fetch(base + '/api/products' + (q ? '?' + q : ''))).json();
+  return (await fetchWithRetry(base + '/api/products' + (q ? '?' + q : ''))).json();
 }
 
 export async function getProduct(id) {
-  return (await fetch(base + '/api/products/' + id)).json();
+  return (await fetchWithRetry(base + '/api/products/' + id)).json();
 }
 
 export async function createProduct(data) {
-  return (await fetch(base + '/api/products', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/products', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 export async function deleteProduct(id) {
-  return (await fetch(base + '/api/products/' + id, { method: 'DELETE' })).status;
+  return (await fetchWithRetry(base + '/api/products/' + id, { method: 'DELETE' })).status;
 }
 
 /** @returns {Promise<import('../shared/types.js').Order[]>} */
 export async function listOrders() {
-  return (await fetch(base + '/api/orders')).json();
+  return (await fetchWithRetry(base + '/api/orders')).json();
 }
 
 export async function getOrder(id) {
-  return (await fetch(base + '/api/orders/' + id)).json();
+  return (await fetchWithRetry(base + '/api/orders/' + id)).json();
 }
 
 export async function createOrder(data) {
-  return (await fetch(base + '/api/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<import('../shared/types.js').Cart[]>} */
 export async function listCarts() {
-  return (await fetch(base + '/api/carts')).json();
+  return (await fetchWithRetry(base + '/api/carts')).json();
 }
 
 export async function getCart(id) {
-  return (await fetch(base + '/api/carts/' + id)).json();
+  return (await fetchWithRetry(base + '/api/carts/' + id)).json();
 }
 
 export async function createCart(data) {
-  return (await fetch(base + '/api/carts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/carts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<import('../shared/types.js').Review[]>} */
@@ -72,41 +96,41 @@ export async function listReviews({ limit, offset } = {}) {
   if (limit != null) qs.set('limit', limit);
   if (offset != null) qs.set('offset', offset);
   const q = qs.toString();
-  return (await fetch(base + '/api/reviews' + (q ? '?' + q : ''))).json();
+  return (await fetchWithRetry(base + '/api/reviews' + (q ? '?' + q : ''))).json();
 }
 
 export async function getReview(id) {
-  return (await fetch(base + '/api/reviews/' + id)).json();
+  return (await fetchWithRetry(base + '/api/reviews/' + id)).json();
 }
 
 export async function createReview(data) {
-  return (await fetch(base + '/api/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<import('../shared/types.js').Invoice[]>} */
 export async function listInvoices() {
-  return (await fetch(base + '/api/invoices')).json();
+  return (await fetchWithRetry(base + '/api/invoices')).json();
 }
 
 export async function getInvoice(id) {
-  return (await fetch(base + '/api/invoices/' + id)).json();
+  return (await fetchWithRetry(base + '/api/invoices/' + id)).json();
 }
 
 export async function createInvoice(data) {
-  return (await fetch(base + '/api/invoices', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/invoices', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<{items: import('../shared/types.js').Shipment[], total: number}>} */
 export async function listShipments(limit = 20, offset = 0) {
-  return (await fetch(base + '/api/shipments?limit=' + limit + '&offset=' + offset)).json();
+  return (await fetchWithRetry(base + '/api/shipments?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getShipment(id) {
-  return (await fetch(base + '/api/shipments/' + id)).json();
+  return (await fetchWithRetry(base + '/api/shipments/' + id)).json();
 }
 
 export async function createShipment(data) {
-  return (await fetch(base + '/api/shipments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/shipments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<{items: import('../shared/types.js').Coupon[], total: number}>} */
@@ -115,98 +139,98 @@ export async function listCoupons({ limit, offset } = {}) {
   if (limit != null) qs.set('limit', limit);
   if (offset != null) qs.set('offset', offset);
   const q = qs.toString();
-  return (await fetch(base + '/api/coupons' + (q ? '?' + q : ''))).json();
+  return (await fetchWithRetry(base + '/api/coupons' + (q ? '?' + q : ''))).json();
 }
 
 export async function getCoupon(id) {
-  return (await fetch(base + '/api/coupons/' + id)).json();
+  return (await fetchWithRetry(base + '/api/coupons/' + id)).json();
 }
 
 export async function createCoupon(data) {
-  return (await fetch(base + '/api/coupons', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/coupons', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 export async function deleteCoupon(id) {
-  return (await fetch(base + '/api/coupons/' + id, { method: 'DELETE' })).status;
+  return (await fetchWithRetry(base + '/api/coupons/' + id, { method: 'DELETE' })).status;
 }
 
 /** @returns {Promise<import('../shared/types.js').StockItem[]>} */
 export async function listInventory(limit = 20, offset = 0) {
-  return (await fetch(base + '/api/inventory?limit=' + limit + '&offset=' + offset)).json();
+  return (await fetchWithRetry(base + '/api/inventory?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getStockItem(id) {
-  return (await fetch(base + '/api/inventory/' + id)).json();
+  return (await fetchWithRetry(base + '/api/inventory/' + id)).json();
 }
 
 export async function createStockItem(data) {
-  return (await fetch(base + '/api/inventory', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/inventory', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
 export async function deleteStockItem(id) {
-  return (await fetch(base + '/api/inventory/' + id, { method: 'DELETE' })).status;
+  return (await fetchWithRetry(base + '/api/inventory/' + id, { method: 'DELETE' })).status;
 }
 
 /** @returns {Promise<{items: import('../shared/types.js').Payment[], total: number}>} */
 export async function listPayments(limit = 20, offset = 0) {
-  return (await fetch(base + '/api/payments?limit=' + limit + '&offset=' + offset)).json();
+  return (await fetchWithRetry(base + '/api/payments?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getPayment(id) {
-  return (await fetch(base + '/api/payments/' + id)).json();
+  return (await fetchWithRetry(base + '/api/payments/' + id)).json();
 }
 
 export async function createPayment(data) {
-  return (await fetch(base + '/api/payments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/payments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<import('../shared/types.js').Category[]>} */
 export async function listCategories() {
-  return (await fetch(base + '/api/categories')).json();
+  return (await fetchWithRetry(base + '/api/categories')).json();
 }
 
 export async function getCategory(id) {
-  return (await fetch(base + '/api/categories/' + id)).json();
+  return (await fetchWithRetry(base + '/api/categories/' + id)).json();
 }
 
 export async function createCategory(data) {
-  return (await fetch(base + '/api/categories', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/categories', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<import('../shared/types.js').Address[]>} */
 export async function listAddresses() {
-  return (await fetch(base + '/api/addresses')).json();
+  return (await fetchWithRetry(base + '/api/addresses')).json();
 }
 
 export async function getAddress(id) {
-  return (await fetch(base + '/api/addresses/' + id)).json();
+  return (await fetchWithRetry(base + '/api/addresses/' + id)).json();
 }
 
 export async function createAddress(data) {
-  return (await fetch(base + '/api/addresses', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/addresses', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 export async function deleteAddress(id) {
-  await fetch(base + '/api/addresses/' + id, { method: 'DELETE' });
+  await fetchWithRetry(base + '/api/addresses/' + id, { method: 'DELETE' });
 }
 
 /** @returns {Promise<import('../shared/types.js').Wishlist[]>} */
 export async function listWishlists() {
-  return (await fetch(base + '/api/wishlists')).json();
+  return (await fetchWithRetry(base + '/api/wishlists')).json();
 }
 
 export async function getWishlist(id) {
-  return (await fetch(base + '/api/wishlists/' + id)).json();
+  return (await fetchWithRetry(base + '/api/wishlists/' + id)).json();
 }
 
 export async function createWishlist(data) {
-  return (await fetch(base + '/api/wishlists', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/wishlists', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
 export async function deleteWishlist(id) {
-  return (await fetch(base + '/api/wishlists/' + id, { method: 'DELETE' })).status;
+  return (await fetchWithRetry(base + '/api/wishlists/' + id, { method: 'DELETE' })).status;
 }
 
 /** @returns {Promise<import('../shared/types.js').ReturnRequest[]>} */
@@ -215,15 +239,15 @@ export async function listReturns({ limit, offset } = {}) {
   if (limit != null) qs.set('limit', limit);
   if (offset != null) qs.set('offset', offset);
   const q = qs.toString();
-  return (await fetch(base + '/api/returns' + (q ? '?' + q : ''))).json();
+  return (await fetchWithRetry(base + '/api/returns' + (q ? '?' + q : ''))).json();
 }
 
 export async function getReturnRequest(id) {
-  return (await fetch(base + '/api/returns/' + id)).json();
+  return (await fetchWithRetry(base + '/api/returns/' + id)).json();
 }
 
 export async function createReturnRequest(data) {
-  return (await fetch(base + '/api/returns', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/returns', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<import('../shared/types.js').Supplier[]>} */
@@ -232,83 +256,83 @@ export async function listSuppliers({ limit, offset } = {}) {
   if (limit != null) qs.set('limit', limit);
   if (offset != null) qs.set('offset', offset);
   const q = qs.toString();
-  return (await fetch(base + '/api/suppliers' + (q ? '?' + q : ''))).json();
+  return (await fetchWithRetry(base + '/api/suppliers' + (q ? '?' + q : ''))).json();
 }
 
 export async function getSupplier(id) {
-  return (await fetch(base + '/api/suppliers/' + id)).json();
+  return (await fetchWithRetry(base + '/api/suppliers/' + id)).json();
 }
 
 export async function createSupplier(data) {
-  return (await fetch(base + '/api/suppliers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/suppliers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<import('../shared/types.js').Warehouse[]>} */
 export async function listWarehouses() {
-  return (await fetch(base + '/api/warehouses')).json();
+  return (await fetchWithRetry(base + '/api/warehouses')).json();
 }
 
 export async function getWarehouse(id) {
-  return (await fetch(base + '/api/warehouses/' + id)).json();
+  return (await fetchWithRetry(base + '/api/warehouses/' + id)).json();
 }
 
 export async function createWarehouse(data) {
-  return (await fetch(base + '/api/warehouses', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/warehouses', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<import('../shared/types.js').Notification[]>} */
 export async function listNotifications() {
-  return (await fetch(base + '/api/notifications')).json();
+  return (await fetchWithRetry(base + '/api/notifications')).json();
 }
 
 export async function getNotification(id) {
-  return (await fetch(base + '/api/notifications/' + id)).json();
+  return (await fetchWithRetry(base + '/api/notifications/' + id)).json();
 }
 
 export async function createNotification(data) {
-  return (await fetch(base + '/api/notifications', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/notifications', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<import('../shared/types.js').Refund[]>} */
 export async function listRefunds() {
-  return (await fetch(base + '/api/refunds')).json();
+  return (await fetchWithRetry(base + '/api/refunds')).json();
 }
 
 export async function getRefund(id) {
-  return (await fetch(base + '/api/refunds/' + id)).json();
+  return (await fetchWithRetry(base + '/api/refunds/' + id)).json();
 }
 
 export async function createRefund(data) {
-  return (await fetch(base + '/api/refunds', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/refunds', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** @returns {Promise<import('../shared/types.js').Discount[]>} */
 export async function listDiscounts() {
-  return (await fetch(base + '/api/discounts')).json();
+  return (await fetchWithRetry(base + '/api/discounts')).json();
 }
 
 export async function getDiscount(id) {
-  return (await fetch(base + '/api/discounts/' + id)).json();
+  return (await fetchWithRetry(base + '/api/discounts/' + id)).json();
 }
 
 export async function createDiscount(data) {
-  return (await fetch(base + '/api/discounts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/discounts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
 /** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
 export async function deleteDiscount(id) {
-  return (await fetch(base + '/api/discounts/' + id, { method: 'DELETE' })).status;
+  return (await fetchWithRetry(base + '/api/discounts/' + id, { method: 'DELETE' })).status;
 }
 
 /** @returns {Promise<import('../shared/types.js').Session[]>} */
 export async function listSessions() {
-  return (await fetch(base + '/api/sessions')).json();
+  return (await fetchWithRetry(base + '/api/sessions')).json();
 }
 
 export async function getSession(id) {
-  return (await fetch(base + '/api/sessions/' + id)).json();
+  return (await fetchWithRetry(base + '/api/sessions/' + id)).json();
 }
 
 export async function createSession(data) {
-  return (await fetch(base + '/api/sessions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+  return (await fetchWithRetry(base + '/api/sessions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
