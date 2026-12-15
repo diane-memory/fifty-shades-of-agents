@@ -233,6 +233,10 @@ export async function listWarehouses({ limit = 20, offset = 0 } = {}) {
   return (await fetch(base + '/api/warehouses?limit=' + limit + '&offset=' + offset)).json();
 }
 
+export async function deleteWarehouse(id) {
+  return (await fetch(base + '/api/warehouses/' + id, { method: 'DELETE' })).status;
+}
+
 export async function getWarehouse(id) {
   return (await fetch(base + '/api/warehouses/' + id)).json();
 }

@@ -33,6 +33,16 @@ test('paginates the warehouse list with limit and offset', async () => {
   assert.equal(capped.body.items.length, 25);
 });
 
+test('deletes a warehouse and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/warehouses', body: { name: 'x', city: 'x', capacity: 1 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/warehouses/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const got = await router.handle({ method: 'GET', path: '/api/warehouses/' + made.body.id });
+  assert.equal(got.status, 404);
+  const again = await router.handle({ method: 'DELETE', path: '/api/warehouses/' + made.body.id });
+  assert.equal(again.status, 404);
+});
+
 test('answers 404 for an unknown warehouse', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/warehouses/nope' });
   assert.equal(got.status, 404);
