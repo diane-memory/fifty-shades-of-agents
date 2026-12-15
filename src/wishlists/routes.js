@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import * as carts from '../carts/store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
 
@@ -14,5 +15,15 @@ export function mountWishlists(router) {
     const field = missingField('wishlists', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });
     send(res, 201, store.create(req.body));
+  });
+  router.post('/api/wishlists/:id/move-to-cart', (req, res) => {
+    const wishlist = store.get(req.params.id);
+    if (!wishlist) return send(res, 404, { error: 'wishlist not found' });
+    if (!req.body || !req.body.cartId) return send(res, 400, { error: 'missing cartId' });
+    const cart = carts.get(String(req.body.cartId));
+    if (!cart) return send(res, 404, { error: 'cart not found' });
+    for (const productId of wishlist.productIds) cart.items.push({ productId, qty: 1 });
+    wishlist.productIds = [];
+    send(res, 200, { wishlist, cart });
   });
 }
