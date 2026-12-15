@@ -13,7 +13,11 @@ export function mountDiscounts(router) {
     const cents = best ? Math.round((product.price * (100 - best.percent)) / 100) : product.price;
     send(res, 200, { cents, price: formatPrice(cents) });
   });
-  router.get('/api/discounts', (req, res) => send(res, 200, store.list()));
+  router.get('/api/discounts', (req, res) => {
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+    const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+    send(res, 200, store.list({ limit, offset }));
+  });
   router.get('/api/discounts/:id', (req, res) => {
     const row = store.get(req.params.id);
     if (!row) return send(res, 404, { error: 'discount not found' });

@@ -315,9 +315,12 @@ export async function deleteRefund(id) {
   return fetch(base + '/api/refunds/' + id, { method: 'DELETE' });
 }
 
-/** @returns {Promise<import('../shared/types.js').Discount[]>} */
-export async function listDiscounts() {
-  return (await fetch(base + '/api/discounts')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Discount[], total: number}>} */
+export async function listDiscounts({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  return (await fetch(base + '/api/discounts?' + qs)).json();
 }
 
 export async function getDiscount(id) {
