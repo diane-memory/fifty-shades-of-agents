@@ -17,6 +17,12 @@ export function list() {
   return [...rows.values()];
 }
 
+/** One page of rows, plus the total count across all pages. */
+export function page({ limit, offset }) {
+  const all = [...rows.values()];
+  return { items: all.slice(offset, offset + limit), total: all.length };
+}
+
 /** @returns {boolean} true when a row was removed. */
 export function remove(id) {
   return rows.delete(id);

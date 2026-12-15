@@ -46,6 +46,23 @@ test('answers an empty list when the supplier lists no products', async () => {
   assert.deepEqual(got.body, []);
 });
 
+test('pages GET /api/suppliers with limit and offset, and reports the total', async () => {
+  for (let i = 0; i < 5; i++) {
+    await router.handle({ method: 'POST', path: '/api/suppliers', body: { name: 's' + i, email: 'x' } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/suppliers', query: { limit: '2', offset: '2' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 5);
+  assert.deepEqual(page.body.items.map((r) => r.name), ['s2', 's3']);
+
+  const def = await router.handle({ method: 'GET', path: '/api/suppliers' });
+  assert.equal(def.body.items.length, 5);
+  assert.equal(def.body.total, 5);
+
+  const capped = await router.handle({ method: 'GET', path: '/api/suppliers', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 5);
+});
+
 test('deletes a supplier with 204, then answers 404', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/suppliers', body: { name: "x", email: "x" } });
   const del = await router.handle({ method: 'DELETE', path: '/api/suppliers/' + made.body.id });

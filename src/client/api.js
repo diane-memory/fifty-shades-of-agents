@@ -332,8 +332,12 @@ export async function createReturnRequest(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Supplier[]>} */
-export async function listSuppliers() {
-  return (await fetch(base + '/api/suppliers')).json();
+export async function listSuppliers({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/suppliers' + (q ? '?' + q : ''))).json();
 }
 
 export async function getSupplier(id) {
