@@ -1,3 +1,8 @@
+/*
+ * Money amounts (product price, order total, and invoice, payment and refund
+ * amounts) are integer cents, never dollars. See src/shared/money.js.
+ */
+
 /**
  * @typedef {object} User
  * @property {string} id
@@ -9,7 +14,7 @@
  * @typedef {object} Product
  * @property {string} id
  * @property {string} name
- * @property {number} price
+ * @property {number} price // cents
  * @property {number} [stock]
  */
 
@@ -18,7 +23,7 @@
  * @property {string} id
  * @property {string} userId
  * @property {Array<object>} items
- * @property {number} total
+ * @property {number} total // cents
  * @property {string} [status]
  */
 
@@ -41,7 +46,7 @@
  * @typedef {object} Invoice
  * @property {string} id
  * @property {string} orderId
- * @property {number} amount
+ * @property {number} amount // cents
  * @property {boolean} [paid]
  */
 
@@ -71,7 +76,7 @@
  * @typedef {object} Payment
  * @property {string} id
  * @property {string} invoiceId
- * @property {number} amount
+ * @property {number} amount // cents
  */
 
 /**
@@ -133,7 +138,7 @@
  * @typedef {object} Refund
  * @property {string} id
  * @property {string} paymentId
- * @property {number} amount
+ * @property {number} amount // cents
  */
 
 /**
