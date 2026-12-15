@@ -122,6 +122,11 @@ export async function createStockItem(data) {
   return (await fetch(base + '/api/inventory', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteStockItem(id) {
+  return (await fetch(base + '/api/inventory/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Payment[]>} */
 export async function listPayments() {
   return (await fetch(base + '/api/payments')).json();
