@@ -284,6 +284,10 @@ export async function createReturnRequest(data) {
   return (await fetchWithRetry(base + '/api/returns', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+export async function deleteReturnRequest(id) {
+  return (await fetchWithRetry(base + '/api/returns/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Supplier[]>} */
 export async function listSuppliers({ limit, offset } = {}) {
   const qs = new URLSearchParams();

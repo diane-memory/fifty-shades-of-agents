@@ -29,7 +29,9 @@ test('pages the returnRequest list with limit and offset', async () => {
 });
 
 function placeOrder({ status, createdAt }) {
-  const order = orders.create({ userId: 'u1', items: [], total: 100, createdAt });
+  const order = orders.create({ userId: 'u1', items: [], total: 100 });
+  // Set after create: the store stamps its own createdAt on create, so a value passed in would be overwritten.
+  order.createdAt = createdAt;
   return orders.setStatus(order.id, status);
 }
 
