@@ -94,6 +94,10 @@ export async function createCart(data) {
   return (await fetch(base + '/api/carts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+export async function deleteCart(id) {
+  return fetch(base + '/api/carts/' + id, { method: 'DELETE' });
+}
+
 /** @returns {Promise<import('../shared/types.js').Review[]>} */
 export async function listReviews() {
   return (await fetch(base + '/api/reviews')).json();
