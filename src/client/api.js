@@ -336,6 +336,11 @@ export async function getSession(id) {
   return (await fetch(base + '/api/sessions/' + id)).json();
 }
 
+/** Resolves to the HTTP status: 204 on success, 404 when missing. */
+export async function deleteSession(id) {
+  return (await fetch(base + '/api/sessions/' + id, { method: 'DELETE' })).status;
+}
+
 export async function createSession(data) {
   return (await fetch(base + '/api/sessions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }

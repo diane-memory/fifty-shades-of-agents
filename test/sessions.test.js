@@ -23,3 +23,11 @@ test('answers 404 for an unknown session', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/sessions/nope' });
   assert.equal(got.status, 404);
 });
+
+test('deletes a session and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/sessions', body: { userId: '1' } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/sessions/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/sessions/' + made.body.id });
+  assert.equal(again.status, 404);
+});
