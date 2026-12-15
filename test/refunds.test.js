@@ -36,6 +36,21 @@ test('refuses a refund larger than what is left of its payment', async () => {
   assert.equal(rest.status, 201);
 });
 
+test('answers 400 with the field when paymentId or amount is missing', async () => {
+  const noAmount = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: 'x' } });
+  assert.equal(noAmount.status, 400);
+  assert.equal(noAmount.body.field, 'amount');
+  const noPayment = await router.handle({ method: 'POST', path: '/api/refunds', body: { amount: 1 } });
+  assert.equal(noPayment.status, 400);
+  assert.equal(noPayment.body.field, 'paymentId');
+});
+
+test('answers 400 with the field when a value has the wrong type', async () => {
+  const bad = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: 'x', amount: '5' } });
+  assert.equal(bad.status, 400);
+  assert.equal(bad.body.field, 'amount');
+});
+
 test('deletes a refund and answers 404 once it is gone', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: "x", amount: 1 } });
   const gone = await router.handle({ method: 'DELETE', path: '/api/refunds/' + made.body.id });
