@@ -17,6 +17,33 @@ export function list() {
   return [...rows.values()];
 }
 
+/**
+ * True when making `parentId` the parent of `id` would create a cycle,
+ * i.e. `id` is `parentId` itself or one of its ancestors.
+ */
+export function wouldCycle(id, parentId) {
+  const seen = new Set();
+  for (let cur = parentId; cur != null; ) {
+    if (cur === id) return true;
+    if (seen.has(cur)) return false;
+    seen.add(cur);
+    cur = rows.get(cur)?.parentId;
+  }
+  return false;
+}
+
+/** The category names from the root down to `id`, or null when `id` is unknown. */
+export function path(id) {
+  if (!rows.has(id)) return null;
+  const names = [];
+  const seen = new Set();
+  for (let cur = rows.get(id); cur && !seen.has(cur.id); cur = rows.get(cur.parentId)) {
+    seen.add(cur.id);
+    names.unshift(cur.name);
+  }
+  return names;
+}
+
 export function reset() {
   rows.clear();
   next = 1;

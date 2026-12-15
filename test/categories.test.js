@@ -23,3 +23,26 @@ test('answers 404 for an unknown category', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/categories/nope' });
   assert.equal(got.status, 404);
 });
+
+test('answers the path from the root down to a category', async () => {
+  const root = store.create({ name: 'root' });
+  const mid = store.create({ name: 'mid', parentId: root.id });
+  const leaf = store.create({ name: 'leaf', parentId: mid.id });
+  const got = await router.handle({ method: 'GET', path: '/api/categories/' + leaf.id + '/path' });
+  assert.equal(got.status, 200);
+  assert.deepEqual(got.body, ['root', 'mid', 'leaf']);
+});
+
+test('answers 404 for the path of an unknown category', async () => {
+  const got = await router.handle({ method: 'GET', path: '/api/categories/nope/path' });
+  assert.equal(got.status, 404);
+});
+
+test('detects a parent that would make a cycle', () => {
+  const a = store.create({ name: 'a' });
+  const b = store.create({ name: 'b', parentId: a.id });
+  const c = store.create({ name: 'c', parentId: b.id });
+  assert.equal(store.wouldCycle(a.id, c.id), true);
+  assert.equal(store.wouldCycle(a.id, a.id), true);
+  assert.equal(store.wouldCycle(c.id, a.id), false);
+});
