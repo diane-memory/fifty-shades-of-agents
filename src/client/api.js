@@ -129,6 +129,11 @@ export async function getInvoice(id) {
   return (await fetch(base + '/api/invoices/' + id)).json();
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteInvoice(id) {
+  return (await fetch(base + '/api/invoices/' + id, { method: 'DELETE' })).status;
+}
+
 export async function createInvoice(data) {
   return (await fetch(base + '/api/invoices', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
