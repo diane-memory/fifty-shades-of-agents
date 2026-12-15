@@ -1,6 +1,6 @@
 import * as store from './store.js';
-import { send } from '../shared/http.js';
-import { missingField } from '../shared/types.js';
+import { send, sendError } from '../shared/http.js';
+import { badField } from '../shared/types.js';
 
 /** A country is a two-letter upper-case code, e.g. "US". */
 const COUNTRY = /^[A-Z]{2}$/;
@@ -19,9 +19,9 @@ export function mountAddresses(router) {
   });
   router.get('/api/users/:id/addresses', (req, res) => send(res, 200, store.listForUser(req.params.id)));
   router.post('/api/addresses', (req, res) => {
-    const field = missingField('addresses', req.body);
-    if (field) return send(res, 400, { error: 'missing ' + field });
-    if (!COUNTRY.test(req.body.country)) return send(res, 400, { error: 'country must be a two-letter upper-case code' });
+    const field = badField('addresses', req.body);
+    if (field) return sendError(res, 400, 'invalid ' + field, field);
+    if (!COUNTRY.test(req.body.country)) return sendError(res, 400, 'country must be a two-letter upper-case code', 'country');
     send(res, 201, store.create(req.body));
   });
   router.delete('/api/addresses/:id', (req, res) => {

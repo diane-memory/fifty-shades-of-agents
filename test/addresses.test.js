@@ -45,6 +45,19 @@ test('pages the address list, 20 by default and at most 100', async () => {
   assert.equal(capped.body.items.length, 25);
 });
 
+test('answers 400 with the field when a required field is missing or has the wrong type', async () => {
+  const base = { userId: 'x', line1: 'x', city: 'x', country: 'US' };
+  const missing = await router.handle({ method: 'POST', path: '/api/addresses', body: { ...base, city: undefined } });
+  assert.equal(missing.status, 400);
+  assert.equal(missing.body.field, 'city');
+  const wrong = await router.handle({ method: 'POST', path: '/api/addresses', body: { ...base, line1: 42 } });
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.body.field, 'line1');
+  const bad = await router.handle({ method: 'POST', path: '/api/addresses', body: { ...base, country: 'usa' } });
+  assert.equal(bad.body.field, 'country');
+  assert.equal(store.list().total, 0);
+});
+
 test('lists the addresses of one user', async () => {
   await router.handle({ method: 'POST', path: '/api/addresses', body: { userId: '7', line1: 'a', city: 'x', country: 'FR' } });
   await router.handle({ method: 'POST', path: '/api/addresses', body: { userId: '8', line1: 'b', city: 'x', country: 'DE' } });
