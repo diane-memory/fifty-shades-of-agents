@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import * as products from '../products/store.js';
-import { send } from '../shared/http.js';
-import { missingField } from '../shared/types.js';
+import { send, sendError } from '../shared/http.js';
+import { badField } from '../shared/types.js';
 import { formatPrice, sum } from '../shared/money.js';
 
 /** Mounts /api/carts on the router. */
@@ -25,8 +25,8 @@ export function mountCarts(router) {
     send(res, 200, { cents, total: formatPrice(cents) });
   });
   router.post('/api/carts', (req, res) => {
-    const field = missingField('carts', req.body);
-    if (field) return send(res, 400, { error: 'missing ' + field });
+    const field = badField('carts', req.body);
+    if (field) return sendError(res, 400, 'invalid ' + field, field);
     send(res, 201, store.create(req.body));
   });
   router.delete('/api/carts/:id', (req, res) => {

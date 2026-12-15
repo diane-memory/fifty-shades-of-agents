@@ -53,3 +53,13 @@ test('answers 404 for the total of an unknown cart', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/carts/nope/total' });
   assert.equal(got.status, 404);
 });
+
+test('answers 400 with the field when a required field is missing or has the wrong type', async () => {
+  const missing = await router.handle({ method: 'POST', path: '/api/carts', body: { items: [] } });
+  assert.equal(missing.status, 400);
+  assert.equal(missing.body.field, 'userId');
+
+  const wrong = await router.handle({ method: 'POST', path: '/api/carts', body: { userId: 'x', items: 'none' } });
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.body.field, 'items');
+});
