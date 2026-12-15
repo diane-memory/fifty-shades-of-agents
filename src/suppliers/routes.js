@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import * as products from '../products/store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
 
@@ -9,6 +10,13 @@ export function mountSuppliers(router) {
     const row = store.get(req.params.id);
     if (!row) return send(res, 404, { error: 'supplier not found' });
     send(res, 200, row);
+  });
+  /** The supplier's products, read from the products store by the ids the supplier lists. */
+  router.get('/api/suppliers/:id/products', (req, res) => {
+    const row = store.get(req.params.id);
+    if (!row) return send(res, 404, { error: 'supplier not found' });
+    const ids = Array.isArray(row.productIds) ? row.productIds : [];
+    send(res, 200, ids.map((id) => products.get(String(id))).filter(Boolean));
   });
   router.post('/api/suppliers', (req, res) => {
     const field = missingField('suppliers', req.body);
