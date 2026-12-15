@@ -37,6 +37,35 @@ test('answers 404 when deleting an unknown stockItem', async () => {
   assert.equal(gone.status, 404);
 });
 
+test('reserves stock by lowering qty', async () => {
+  await router.handle({ method: 'POST', path: '/api/inventory', body: { productId: 'p1', qty: 10 } });
+  const res = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { productId: 'p1', qty: 4 } });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.qty, 6);
+  const again = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { productId: 'p1', qty: 6 } });
+  assert.equal(again.body.qty, 0);
+});
+
+test('answers 409 when there is not enough stock, leaving qty unchanged', async () => {
+  await router.handle({ method: 'POST', path: '/api/inventory', body: { productId: 'p2', qty: 3 } });
+  const res = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { productId: 'p2', qty: 4 } });
+  assert.equal(res.status, 409);
+  const list = await router.handle({ method: 'GET', path: '/api/inventory', query: {} });
+  assert.equal(list.body.items[0].qty, 3);
+});
+
+test('answers 404 when reserving an unknown product', async () => {
+  const res = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { productId: 'nope', qty: 1 } });
+  assert.equal(res.status, 404);
+});
+
+test('answers 400 for a missing productId or a non-positive qty', async () => {
+  const noProduct = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { qty: 1 } });
+  assert.equal(noProduct.status, 400);
+  const zero = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { productId: 'p1', qty: 0 } });
+  assert.equal(zero.status, 400);
+});
+
 test('paginates the inventory list with limit and offset', async () => {
   for (let i = 0; i < 25; i++) await router.handle({ method: 'POST', path: '/api/inventory', body: { productId: 'p' + i, qty: i } });
   const first = await router.handle({ method: 'GET', path: '/api/inventory', query: {} });
