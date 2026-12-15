@@ -19,6 +19,19 @@ test('creates and reads a shipment', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('pages the shipment list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: 'o' + i, carrier: 'x' } });
+  }
+  const first = await router.handle({ method: 'GET', path: '/api/shipments', query: {} });
+  assert.equal(first.body.total, 25);
+  assert.equal(first.body.items.length, 20);
+  const second = await router.handle({ method: 'GET', path: '/api/shipments', query: { limit: '10', offset: '20' } });
+  assert.equal(second.body.items.length, 5);
+  const capped = await router.handle({ method: 'GET', path: '/api/shipments', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 25);
+});
+
 test('answers 404 for an unknown shipment', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/shipments/nope' });
   assert.equal(got.status, 404);

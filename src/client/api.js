@@ -79,9 +79,9 @@ export async function createInvoice(data) {
   return (await fetch(base + '/api/invoices', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
-/** @returns {Promise<import('../shared/types.js').Shipment[]>} */
-export async function listShipments() {
-  return (await fetch(base + '/api/shipments')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Shipment[], total: number}>} */
+export async function listShipments(limit = 20, offset = 0) {
+  return (await fetch(base + '/api/shipments?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getShipment(id) {
