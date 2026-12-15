@@ -44,6 +44,20 @@ test('answers 404 for the total of an unknown cart', async () => {
   assert.equal(got.status, 404);
 });
 
+test('pages the cart list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/carts', body: { userId: 'u' + i, items: [] } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/carts', query: { limit: '2', offset: '3' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 25);
+  assert.deepEqual(page.body.items.map((c) => c.userId), ['u3', 'u4']);
+  const def = await router.handle({ method: 'GET', path: '/api/carts' });
+  assert.equal(def.body.items.length, 20);
+  const big = await router.handle({ method: 'GET', path: '/api/carts', query: { limit: '500' } });
+  assert.equal(big.body.items.length, 25);
+});
+
 test('answers 404 for an unknown cart', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/carts/nope' });
   assert.equal(got.status, 404);
