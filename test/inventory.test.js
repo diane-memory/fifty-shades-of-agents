@@ -24,6 +24,16 @@ test('answers 404 for an unknown stockItem', async () => {
   assert.equal(got.status, 404);
 });
 
+test('answers 400 with the field when a required field is missing or has the wrong type', async () => {
+  const missing = await router.handle({ method: 'POST', path: '/api/inventory', body: { qty: 1 } });
+  assert.equal(missing.status, 400);
+  assert.equal(missing.body.field, 'productId');
+
+  const wrong = await router.handle({ method: 'POST', path: '/api/inventory', body: { productId: 'x', qty: '1' } });
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.body.field, 'qty');
+});
+
 test('deletes a stockItem, then answers 404 for it', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/inventory', body: { productId: "x", qty: 1 } });
   const gone = await router.handle({ method: 'DELETE', path: '/api/inventory/' + made.body.id });
