@@ -55,3 +55,13 @@ test('answers 404 for an unknown wishlist', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/wishlists/nope' });
   assert.equal(got.status, 404);
 });
+
+test('pages the wishlists with limit and offset', async () => {
+  for (let i = 0; i < 3; i++) {
+    await router.handle({ method: 'POST', path: '/api/wishlists', body: { userId: 'x', productIds: [] } });
+  }
+  const got = await router.handle({ method: 'GET', path: '/api/wishlists', query: { limit: '2', offset: '2' } });
+  assert.equal(got.status, 200);
+  assert.equal(got.body.total, 3);
+  assert.equal(got.body.items.length, 1);
+});
