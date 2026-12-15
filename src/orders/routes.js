@@ -15,4 +15,19 @@ export function mountOrders(router) {
     if (field) return send(res, 400, { error: 'missing ' + field });
     send(res, 201, store.create(req.body));
   });
+  router.post('/api/orders/:id/status', (req, res) => {
+    const row = store.get(req.params.id);
+    if (!row) return send(res, 404, { error: 'order not found' });
+    const next = NEXT_STATUS[row.status];
+    if (!req.body || typeof req.body.status !== 'string') {
+      return send(res, 400, { error: 'missing status' });
+    }
+    if (req.body.status !== next) {
+      return send(res, 409, { error: 'cannot move order from ' + row.status + ' to ' + req.body.status });
+    }
+    send(res, 200, store.setStatus(row.id, next));
+  });
 }
+
+/** The only legal move out of each status. */
+const NEXT_STATUS = { pending: 'paid', paid: 'shipped', shipped: 'delivered' };
