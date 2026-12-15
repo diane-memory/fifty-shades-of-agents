@@ -10,9 +10,14 @@ export function mountReviews(router) {
     if (!row) return send(res, 404, { error: 'review not found' });
     send(res, 200, row);
   });
+  router.get('/api/products/:id/rating', (req, res) => {
+    send(res, 200, { productId: req.params.id, rating: store.averageRating(req.params.id) });
+  });
   router.post('/api/reviews', (req, res) => {
     const field = missingField('reviews', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });
+    const r = req.body.rating;
+    if (!Number.isInteger(r) || r < 1 || r > 5) return send(res, 400, { error: 'rating must be 1..5' });
     send(res, 201, store.create(req.body));
   });
 }

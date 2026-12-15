@@ -17,6 +17,13 @@ export function list() {
   return [...rows.values()];
 }
 
+/** @returns {number|null} average rating of a product's reviews, null when none. */
+export function averageRating(productId) {
+  const mine = list().filter((r) => r.productId === productId);
+  if (mine.length === 0) return null;
+  return mine.reduce((sum, r) => sum + r.rating, 0) / mine.length;
+}
+
 export function reset() {
   rows.clear();
   next = 1;
