@@ -118,9 +118,13 @@ export async function deleteReview(id) {
   return (await fetchWithRetry(base + '/api/reviews/' + id, { method: 'DELETE' })).status;
 }
 
-/** @returns {Promise<import('../shared/types.js').Invoice[]>} */
-export async function listInvoices() {
-  return (await fetchWithRetry(base + '/api/invoices')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Invoice[], total: number}>} */
+export async function listInvoices({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit != null) qs.set('limit', limit);
+  if (offset != null) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetchWithRetry(base + '/api/invoices' + (q ? '?' + q : ''))).json();
 }
 
 export async function getInvoice(id) {

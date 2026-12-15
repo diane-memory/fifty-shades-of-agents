@@ -43,3 +43,22 @@ test('answers 404 for an unknown invoice', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/invoices/nope' });
   assert.equal(got.status, 404);
 });
+
+test('paginates the invoice list with limit and offset, reporting the total', async () => {
+  for (let i = 0; i < 3; i++) {
+    await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: 'o' + i, amount: i } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/invoices', query: { limit: '2', offset: '1' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 3);
+  assert.deepEqual(page.body.items.map((row) => row.orderId), ['o1', 'o2']);
+});
+
+test('defaults to 20 items per page', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: 'o' + i, amount: i } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/invoices' });
+  assert.equal(page.body.items.length, 20);
+  assert.equal(page.body.total, 25);
+});
