@@ -281,8 +281,13 @@ export async function createWarehouse(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Notification[]>} */
-export async function listNotifications() {
-  return (await fetchWithRetry(base + '/api/notifications')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Notification[], total: number}>} */
+export async function listNotifications({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit != null) qs.set('limit', limit);
+  if (offset != null) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetchWithRetry(base + '/api/notifications' + (q ? '?' + q : ''))).json();
 }
 
 export async function getNotification(id) {
@@ -329,9 +334,13 @@ export async function deleteDiscount(id) {
   return (await fetchWithRetry(base + '/api/discounts/' + id, { method: 'DELETE' })).status;
 }
 
-/** @returns {Promise<import('../shared/types.js').Session[]>} */
-export async function listSessions() {
-  return (await fetchWithRetry(base + '/api/sessions')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Session[], total: number}>} */
+export async function listSessions({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit != null) qs.set('limit', limit);
+  if (offset != null) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetchWithRetry(base + '/api/sessions' + (q ? '?' + q : ''))).json();
 }
 
 export async function getSession(id) {
@@ -340,4 +349,9 @@ export async function getSession(id) {
 
 export async function createSession(data) {
   return (await fetchWithRetry(base + '/api/sessions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteSession(id) {
+  return (await fetchWithRetry(base + '/api/sessions/' + id, { method: 'DELETE' })).status;
 }
