@@ -215,8 +215,12 @@ export async function createPayment(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Category[]>} */
-export async function listCategories() {
-  return (await fetch(base + '/api/categories')).json();
+export async function listCategories({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/categories' + (q ? '?' + q : ''))).json();
 }
 
 export async function getCategory(id) {
