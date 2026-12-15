@@ -39,6 +39,14 @@ test('searches product names case-insensitively with q', async () => {
   assert.deepEqual(found.body.items.map((p) => p.name), ['Red Apple', 'APPLE juice']);
 });
 
+test('deletes a product, then answers 404 for it', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/products', body: { name: 'x', price: 1 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/products/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/products/' + made.body.id });
+  assert.equal(again.status, 404);
+});
+
 test('answers 404 for an unknown product', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/products/nope' });
   assert.equal(got.status, 404);

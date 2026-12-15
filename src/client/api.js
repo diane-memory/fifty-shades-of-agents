@@ -31,6 +31,10 @@ export async function createProduct(data) {
   return (await fetch(base + '/api/products', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+export async function deleteProduct(id) {
+  return (await fetch(base + '/api/products/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Order[]>} */
 export async function listOrders() {
   return (await fetch(base + '/api/orders')).json();
