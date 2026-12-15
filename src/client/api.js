@@ -322,6 +322,11 @@ export async function createDiscount(data) {
   return (await fetch(base + '/api/discounts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the raw Response: 204 when deleted, 404 when missing. */
+export function deleteDiscount(id) {
+  return fetch(base + '/api/discounts/' + id, { method: 'DELETE' });
+}
+
 /** @returns {Promise<import('../shared/types.js').Session[]>} */
 export async function listSessions() {
   return (await fetch(base + '/api/sessions')).json();
