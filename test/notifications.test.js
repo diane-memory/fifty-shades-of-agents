@@ -58,3 +58,13 @@ test('deletes a notification and answers 404 once it is gone', async () => {
   const again = await router.handle({ method: 'DELETE', path: '/api/notifications/' + made.body.id });
   assert.equal(again.status, 404);
 });
+
+test('pages GET /api/notifications with limit and offset', async () => {
+  for (const text of ['a', 'b', 'c']) {
+    await router.handle({ method: 'POST', path: '/api/notifications', body: { userId: 'u1', text } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/notifications', query: { limit: '2', offset: '1' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 3);
+  assert.deepEqual(page.body.items.map((row) => row.text), ['b', 'c']);
+});

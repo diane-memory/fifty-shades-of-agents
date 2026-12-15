@@ -290,8 +290,13 @@ export async function createWarehouse(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Notification[]>} */
-export async function listNotifications() {
-  return (await fetch(base + '/api/notifications')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Notification[], total: number}>} */
+export async function listNotifications({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/notifications' + (q ? '?' + q : ''))).json();
 }
 
 export async function getNotification(id) {

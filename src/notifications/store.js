@@ -18,13 +18,15 @@ export function remove(id) {
   return rows.delete(id);
 }
 
-export function list() {
-  return [...rows.values()];
+/** One page of notifications, with the total count. */
+export function list({ limit = 20, offset = 0 } = {}) {
+  const all = [...rows.values()];
+  return { items: all.slice(offset, offset + limit), total: all.length };
 }
 
 /** Notifications addressed to one user; `unread` keeps only those not yet read. */
 export function listForUser(userId, { unread = false } = {}) {
-  return list().filter((row) => row.userId === userId && (!unread || !row.read));
+  return [...rows.values()].filter((row) => row.userId === userId && (!unread || !row.read));
 }
 
 /** Marks a notification read; returns the row, or null when it does not exist. */
