@@ -33,6 +33,21 @@ test('paginates the shipment list with limit and offset', async () => {
   assert.equal(capped.body.items.length, 25);
 });
 
+test('generates a tracking number from the carrier prefix on create', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: 'x', carrier: 'dhl express' } });
+  assert.equal(made.status, 201);
+  assert.match(made.body.trackingNumber, /^DHL\d{8}$/);
+});
+
+test('tracking numbers are unique across shipments', async () => {
+  const numbers = new Set();
+  for (let i = 0; i < 200; i++) {
+    const made = await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: 'x', carrier: 'ups' } });
+    numbers.add(made.body.trackingNumber);
+  }
+  assert.equal(numbers.size, 200);
+});
+
 test('answers 404 for an unknown shipment', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/shipments/nope' });
   assert.equal(got.status, 404);
