@@ -280,8 +280,8 @@ export async function createWarehouse(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Notification[]>} */
-export async function listNotifications() {
-  return (await fetch(base + '/api/notifications')).json();
+export async function listNotifications({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/notifications?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getNotification(id) {
