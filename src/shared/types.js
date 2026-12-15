@@ -1,4 +1,12 @@
 /**
+ * Every record also carries two ISO 8601 strings, set by its store:
+ * `createdAt` when it is created, and `updatedAt` on create and on every update.
+ * @typedef {object} Timestamps
+ * @property {string} createdAt
+ * @property {string} updatedAt
+ */
+
+/**
  * @typedef {object} User
  * @property {string} id
  * @property {string} fullName

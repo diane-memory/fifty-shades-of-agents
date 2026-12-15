@@ -4,7 +4,8 @@ let next = 1;
 
 /** @returns {import('../shared/types.js').Cart} */
 export function create(data) {
-  const row = { id: String(next++), ...data };
+  const now = new Date().toISOString();
+  const row = { id: String(next++), createdAt: now, updatedAt: now, ...data };
   rows.set(row.id, row);
   return row;
 }

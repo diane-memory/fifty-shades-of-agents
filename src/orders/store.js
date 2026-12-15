@@ -4,7 +4,8 @@ let next = 1;
 
 /** @returns {import('../shared/types.js').Order} */
 export function create(data) {
-  const row = { id: String(next++), ...data };
+  const now = new Date().toISOString();
+  const row = { id: String(next++), createdAt: now, updatedAt: now, ...data };
   rows.set(row.id, row);
   return row;
 }
@@ -17,7 +18,7 @@ export function get(id) {
 export function update(id, patch) {
   const row = rows.get(id);
   if (!row) return null;
-  Object.assign(row, patch);
+  Object.assign(row, patch, { updatedAt: new Date().toISOString() });
   return row;
 }
 
