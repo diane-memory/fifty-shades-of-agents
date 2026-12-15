@@ -1,6 +1,7 @@
 import * as store from './store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
+import * as inventory from '../inventory/store.js';
 
 /** Mounts /api/warehouses on the router. */
 export function mountWarehouses(router) {
@@ -9,6 +10,15 @@ export function mountWarehouses(router) {
     const row = store.get(req.params.id);
     if (!row) return send(res, 404, { error: 'warehouse not found' });
     send(res, 200, row);
+  });
+  // Sums the qty of inventory items stored in this warehouse against its capacity.
+  router.get('/api/warehouses/:id/usage', (req, res) => {
+    const row = store.get(req.params.id);
+    if (!row) return send(res, 404, { error: 'warehouse not found' });
+    const used = inventory.list()
+      .filter((item) => item.warehouseId === row.id)
+      .reduce((sum, item) => sum + item.qty, 0);
+    send(res, 200, { warehouseId: row.id, used, capacity: row.capacity });
   });
   router.post('/api/warehouses', (req, res) => {
     const field = missingField('warehouses', req.body);

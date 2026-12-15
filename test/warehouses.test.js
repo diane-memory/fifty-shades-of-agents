@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRouter } from '../src/shared/http.js';
 import { mountWarehouses } from '../src/warehouses/routes.js';
 import * as store from '../src/warehouses/store.js';
+import * as inventory from '../src/inventory/store.js';
 
 let router;
 beforeEach(() => {
@@ -21,5 +22,21 @@ test('creates and reads a warehouse', async () => {
 
 test('answers 404 for an unknown warehouse', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/warehouses/nope' });
+  assert.equal(got.status, 404);
+});
+
+test('reports usage as the qty stored in the warehouse against its capacity', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/warehouses', body: { name: "x", city: "x", capacity: 100 } });
+  inventory.reset();
+  inventory.create({ sku: 'a', qty: 30, warehouseId: made.body.id });
+  inventory.create({ sku: 'b', qty: 12, warehouseId: made.body.id });
+  inventory.create({ sku: 'c', qty: 5, warehouseId: 'other' });
+  const got = await router.handle({ method: 'GET', path: '/api/warehouses/' + made.body.id + '/usage' });
+  assert.equal(got.status, 200);
+  assert.deepEqual(got.body, { warehouseId: made.body.id, used: 42, capacity: 100 });
+});
+
+test('answers 404 for usage of an unknown warehouse', async () => {
+  const got = await router.handle({ method: 'GET', path: '/api/warehouses/nope/usage' });
   assert.equal(got.status, 404);
 });
