@@ -23,9 +23,12 @@ export async function deleteUser(id) {
   return (await fetch(base + '/api/users/' + id, { method: 'DELETE' })).status;
 }
 
-/** @returns {Promise<import('../shared/types.js').Product[]>} */
-export async function listProducts() {
-  return (await fetch(base + '/api/products')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Product[], total: number}>} */
+export async function listProducts({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  return (await fetch(base + '/api/products?' + qs)).json();
 }
 
 export async function getProduct(id) {
