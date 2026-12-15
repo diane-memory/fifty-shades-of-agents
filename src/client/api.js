@@ -2,8 +2,9 @@
 const base = '';
 
 /** @returns {Promise<import('../shared/types.js').User[]>} */
-export async function listUsers() {
-  return (await fetch(base + '/api/users')).json();
+/** @returns {Promise<{items: import('../shared/types.js').User[], total: number}>} */
+export async function listUsers({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/users?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getUser(id) {

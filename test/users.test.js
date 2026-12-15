@@ -19,6 +19,20 @@ test('creates and reads a user', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('paginates the user list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/users', body: { name: 'u' + i, email: 'u' + i + '@x.test' } });
+  }
+  const first = await router.handle({ method: 'GET', path: '/api/users' });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.total, 25);
+  assert.equal(first.body.items.length, 20);
+  const second = await router.handle({ method: 'GET', path: '/api/users', query: { limit: '10', offset: '20' } });
+  assert.equal(second.body.items.length, 5);
+  const capped = await router.handle({ method: 'GET', path: '/api/users', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 25);
+});
+
 test('answers 404 for an unknown user', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/users/nope' });
   assert.equal(got.status, 404);
