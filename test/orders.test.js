@@ -24,6 +24,14 @@ test('answers 404 for an unknown order', async () => {
   assert.equal(got.status, 404);
 });
 
+test('deletes an order with 204, then answers 404', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/orders', body: { userId: 'x', items: [], total: 1 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/orders/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/orders/' + made.body.id });
+  assert.equal(again.status, 404);
+});
+
 test('paginates the order list with limit and offset', async () => {
   for (let i = 0; i < 3; i++) {
     await router.handle({ method: 'POST', path: '/api/orders', body: { userId: 'x', items: [], total: 1 } });

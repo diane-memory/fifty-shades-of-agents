@@ -38,6 +38,11 @@ export async function listOrders({ limit = 20, offset = 0 } = {}) {
   return (await fetch(base + '/api/orders?limit=' + limit + '&offset=' + offset)).json();
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteOrder(id) {
+  return (await fetch(base + '/api/orders/' + id, { method: 'DELETE' })).status;
+}
+
 export async function getOrder(id) {
   return (await fetch(base + '/api/orders/' + id)).json();
 }
