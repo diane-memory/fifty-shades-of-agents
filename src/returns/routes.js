@@ -1,0 +1,18 @@
+import * as store from './store.js';
+import { send } from '../shared/http.js';
+import { missingField } from '../shared/types.js';
+
+/** Mounts /api/returns on the router. */
+export function mountReturns(router) {
+  router.get('/api/returns', (req, res) => send(res, 200, store.list()));
+  router.get('/api/returns/:id', (req, res) => {
+    const row = store.get(req.params.id);
+    if (!row) return send(res, 404, { error: 'returnRequest not found' });
+    send(res, 200, row);
+  });
+  router.post('/api/returns', (req, res) => {
+    const field = missingField('returns', req.body);
+    if (field) return send(res, 400, { error: 'missing ' + field });
+    send(res, 201, store.create(req.body));
+  });
+}
