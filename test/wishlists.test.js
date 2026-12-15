@@ -31,3 +31,17 @@ test('deletes a wishlist with 204, then 404 when missing', async () => {
   const again = await router.handle({ method: 'DELETE', path: '/api/wishlists/' + made.body.id });
   assert.equal(again.status, 404);
 });
+
+test('paginates the wishlist list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/wishlists', body: { userId: 'u' + i, productIds: [] } });
+  }
+  const first = await router.handle({ method: 'GET', path: '/api/wishlists' });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.total, 25);
+  assert.equal(first.body.items.length, 20);
+  const second = await router.handle({ method: 'GET', path: '/api/wishlists', query: { limit: '10', offset: '20' } });
+  assert.equal(second.body.items.length, 5);
+  const capped = await router.handle({ method: 'GET', path: '/api/wishlists', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 25);
+});
