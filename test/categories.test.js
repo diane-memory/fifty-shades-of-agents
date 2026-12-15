@@ -47,3 +47,11 @@ test('wouldCycle rejects a parent that is the category itself or one of its desc
   assert.equal(store.wouldCycle(c.id, a.id), false);
   assert.equal(store.wouldCycle(a.id, 'nope'), false);
 });
+
+test('deletes a category, then answers 404 for it', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/categories', body: { name: "x" } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/categories/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/categories/' + made.body.id });
+  assert.equal(again.status, 404);
+});

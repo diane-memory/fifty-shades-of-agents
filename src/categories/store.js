@@ -13,6 +13,11 @@ export function get(id) {
   return rows.get(id) || null;
 }
 
+/** @returns {boolean} whether a row was removed. */
+export function remove(id) {
+  return rows.delete(id);
+}
+
 export function list() {
   return [...rows.values()];
 }

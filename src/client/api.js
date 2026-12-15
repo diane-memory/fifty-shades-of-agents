@@ -208,6 +208,11 @@ export async function createCategory(data) {
   return (await fetchWithRetry(base + '/api/categories', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteCategory(id) {
+  return (await fetchWithRetry(base + '/api/categories/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Address[]>} */
 export async function listAddresses() {
   return (await fetchWithRetry(base + '/api/addresses')).json();
