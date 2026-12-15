@@ -17,6 +17,12 @@ export function list() {
   return [...rows.values()];
 }
 
+/** One page of payments: { items, total }. */
+export function page(limit, offset) {
+  const all = [...rows.values()];
+  return { items: all.slice(offset, offset + limit), total: all.length };
+}
+
 /** @returns {boolean} whether a row was removed. */
 export function remove(id) {
   return rows.delete(id);

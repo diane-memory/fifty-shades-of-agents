@@ -135,9 +135,9 @@ export async function deleteStockItem(id) {
   return (await fetch(base + '/api/inventory/' + id, { method: 'DELETE' })).status;
 }
 
-/** @returns {Promise<import('../shared/types.js').Payment[]>} */
-export async function listPayments() {
-  return (await fetch(base + '/api/payments')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Payment[], total: number}>} */
+export async function listPayments(limit = 20, offset = 0) {
+  return (await fetch(base + '/api/payments?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getPayment(id) {

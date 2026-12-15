@@ -32,6 +32,19 @@ test('creates and reads a payment', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('paginates payments with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/payments', body: { invoiceId: 'i' + i, amount: 1 } });
+  }
+  const first = await router.handle({ method: 'GET', path: '/api/payments', query: {} });
+  assert.equal(first.body.total, 25);
+  assert.equal(first.body.items.length, 20);
+  const second = await router.handle({ method: 'GET', path: '/api/payments', query: { limit: '10', offset: '20' } });
+  assert.equal(second.body.items.length, 5);
+  const capped = await router.handle({ method: 'GET', path: '/api/payments', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 25);
+});
+
 test('answers 404 for an unknown payment', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/payments/nope' });
   assert.equal(got.status, 404);
