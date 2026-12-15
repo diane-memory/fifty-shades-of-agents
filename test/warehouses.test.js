@@ -50,6 +50,17 @@ test('deletes a warehouse and answers 404 once it is gone', async () => {
   assert.equal(again.status, 404);
 });
 
+test('pages the warehouse list with limit and offset', async () => {
+  for (let i = 0; i < 3; i++) {
+    await router.handle({ method: 'POST', path: '/api/warehouses', body: { name: 'n' + i, city: 'c', capacity: 1 } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/warehouses', query: { limit: '2', offset: '2' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 3);
+  assert.equal(page.body.items.length, 1);
+  assert.equal(page.body.items[0].name, 'n2');
+});
+
 test('answers 404 for usage of an unknown warehouse', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/warehouses/nope/usage' });
   assert.equal(got.status, 404);
