@@ -60,8 +60,8 @@ export async function createCart(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Review[]>} */
-export async function listReviews() {
-  return (await fetch(base + '/api/reviews')).json();
+export async function listReviews({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/reviews?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getReview(id) {
