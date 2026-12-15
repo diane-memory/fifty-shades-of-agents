@@ -1,0 +1,262 @@
+/** The client the web app uses. `base` is the API's origin. */
+const base = '';
+
+/** @returns {Promise<import('../shared/types.js').User[]>} */
+export async function listUsers() {
+  return (await fetch(base + '/api/users')).json();
+}
+
+export async function getUser(id) {
+  return (await fetch(base + '/api/users/' + id)).json();
+}
+
+export async function createUser(data) {
+  return (await fetch(base + '/api/users', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Product[]>} */
+export async function listProducts() {
+  return (await fetch(base + '/api/products')).json();
+}
+
+export async function getProduct(id) {
+  return (await fetch(base + '/api/products/' + id)).json();
+}
+
+export async function createProduct(data) {
+  return (await fetch(base + '/api/products', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Order[]>} */
+export async function listOrders() {
+  return (await fetch(base + '/api/orders')).json();
+}
+
+export async function getOrder(id) {
+  return (await fetch(base + '/api/orders/' + id)).json();
+}
+
+export async function createOrder(data) {
+  return (await fetch(base + '/api/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Cart[]>} */
+export async function listCarts() {
+  return (await fetch(base + '/api/carts')).json();
+}
+
+export async function getCart(id) {
+  return (await fetch(base + '/api/carts/' + id)).json();
+}
+
+export async function createCart(data) {
+  return (await fetch(base + '/api/carts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Review[]>} */
+export async function listReviews() {
+  return (await fetch(base + '/api/reviews')).json();
+}
+
+export async function getReview(id) {
+  return (await fetch(base + '/api/reviews/' + id)).json();
+}
+
+export async function createReview(data) {
+  return (await fetch(base + '/api/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Invoice[]>} */
+export async function listInvoices() {
+  return (await fetch(base + '/api/invoices')).json();
+}
+
+export async function getInvoice(id) {
+  return (await fetch(base + '/api/invoices/' + id)).json();
+}
+
+export async function createInvoice(data) {
+  return (await fetch(base + '/api/invoices', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Shipment[]>} */
+export async function listShipments() {
+  return (await fetch(base + '/api/shipments')).json();
+}
+
+export async function getShipment(id) {
+  return (await fetch(base + '/api/shipments/' + id)).json();
+}
+
+export async function createShipment(data) {
+  return (await fetch(base + '/api/shipments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Coupon[]>} */
+export async function listCoupons() {
+  return (await fetch(base + '/api/coupons')).json();
+}
+
+export async function getCoupon(id) {
+  return (await fetch(base + '/api/coupons/' + id)).json();
+}
+
+export async function createCoupon(data) {
+  return (await fetch(base + '/api/coupons', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').StockItem[]>} */
+export async function listInventory() {
+  return (await fetch(base + '/api/inventory')).json();
+}
+
+export async function getStockItem(id) {
+  return (await fetch(base + '/api/inventory/' + id)).json();
+}
+
+export async function createStockItem(data) {
+  return (await fetch(base + '/api/inventory', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Payment[]>} */
+export async function listPayments() {
+  return (await fetch(base + '/api/payments')).json();
+}
+
+export async function getPayment(id) {
+  return (await fetch(base + '/api/payments/' + id)).json();
+}
+
+export async function createPayment(data) {
+  return (await fetch(base + '/api/payments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Category[]>} */
+export async function listCategories() {
+  return (await fetch(base + '/api/categories')).json();
+}
+
+export async function getCategory(id) {
+  return (await fetch(base + '/api/categories/' + id)).json();
+}
+
+export async function createCategory(data) {
+  return (await fetch(base + '/api/categories', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Address[]>} */
+export async function listAddresses() {
+  return (await fetch(base + '/api/addresses')).json();
+}
+
+export async function getAddress(id) {
+  return (await fetch(base + '/api/addresses/' + id)).json();
+}
+
+export async function createAddress(data) {
+  return (await fetch(base + '/api/addresses', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Wishlist[]>} */
+export async function listWishlists() {
+  return (await fetch(base + '/api/wishlists')).json();
+}
+
+export async function getWishlist(id) {
+  return (await fetch(base + '/api/wishlists/' + id)).json();
+}
+
+export async function createWishlist(data) {
+  return (await fetch(base + '/api/wishlists', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').ReturnRequest[]>} */
+export async function listReturns() {
+  return (await fetch(base + '/api/returns')).json();
+}
+
+export async function getReturnRequest(id) {
+  return (await fetch(base + '/api/returns/' + id)).json();
+}
+
+export async function createReturnRequest(data) {
+  return (await fetch(base + '/api/returns', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Supplier[]>} */
+export async function listSuppliers() {
+  return (await fetch(base + '/api/suppliers')).json();
+}
+
+export async function getSupplier(id) {
+  return (await fetch(base + '/api/suppliers/' + id)).json();
+}
+
+export async function createSupplier(data) {
+  return (await fetch(base + '/api/suppliers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Warehouse[]>} */
+export async function listWarehouses() {
+  return (await fetch(base + '/api/warehouses')).json();
+}
+
+export async function getWarehouse(id) {
+  return (await fetch(base + '/api/warehouses/' + id)).json();
+}
+
+export async function createWarehouse(data) {
+  return (await fetch(base + '/api/warehouses', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Notification[]>} */
+export async function listNotifications() {
+  return (await fetch(base + '/api/notifications')).json();
+}
+
+export async function getNotification(id) {
+  return (await fetch(base + '/api/notifications/' + id)).json();
+}
+
+export async function createNotification(data) {
+  return (await fetch(base + '/api/notifications', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Refund[]>} */
+export async function listRefunds() {
+  return (await fetch(base + '/api/refunds')).json();
+}
+
+export async function getRefund(id) {
+  return (await fetch(base + '/api/refunds/' + id)).json();
+}
+
+export async function createRefund(data) {
+  return (await fetch(base + '/api/refunds', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Discount[]>} */
+export async function listDiscounts() {
+  return (await fetch(base + '/api/discounts')).json();
+}
+
+export async function getDiscount(id) {
+  return (await fetch(base + '/api/discounts/' + id)).json();
+}
+
+export async function createDiscount(data) {
+  return (await fetch(base + '/api/discounts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
+/** @returns {Promise<import('../shared/types.js').Session[]>} */
+export async function listSessions() {
+  return (await fetch(base + '/api/sessions')).json();
+}
+
+export async function getSession(id) {
+  return (await fetch(base + '/api/sessions/' + id)).json();
+}
+
+export async function createSession(data) {
+  return (await fetch(base + '/api/sessions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}

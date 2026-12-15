@@ -1,0 +1,33 @@
+/** A tiny router: routes are matched in order, `:name` segments become params. */
+export function createRouter() {
+  const routes = [];
+  const add = (method) => (path, handler) => routes.push({ method, parts: path.split('/'), handler });
+  return {
+    get: add('GET'),
+    post: add('POST'),
+    patch: add('PATCH'),
+    delete: add('DELETE'),
+    /**
+     * Answers a request without a network: { method, path, query, body } -> { status, body }.
+     */
+    async handle(req) {
+      const parts = req.path.split('/');
+      for (const r of routes) {
+        if (r.method !== req.method || r.parts.length !== parts.length) continue;
+        const params = {};
+        if (r.parts.every((p, i) => (p.startsWith(':') ? ((params[p.slice(1)] = parts[i]), true) : p === parts[i]))) {
+          const res = { status: 200, body: null };
+          await r.handler({ ...req, params, query: req.query || {} }, res);
+          return res;
+        }
+      }
+      return { status: 404, body: { error: 'not found' } };
+    },
+  };
+}
+
+/** Answers JSON. */
+export function send(res, status, body) {
+  res.status = status;
+  res.body = body;
+}

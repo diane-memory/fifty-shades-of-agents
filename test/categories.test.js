@@ -1,0 +1,25 @@
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRouter } from '../src/shared/http.js';
+import { mountCategories } from '../src/categories/routes.js';
+import * as store from '../src/categories/store.js';
+
+let router;
+beforeEach(() => {
+  store.reset();
+  router = createRouter();
+  mountCategories(router);
+});
+
+test('creates and reads a category', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/categories', body: { name: "x" } });
+  assert.equal(made.status, 201);
+  const got = await router.handle({ method: 'GET', path: '/api/categories/' + made.body.id });
+  assert.equal(got.status, 200);
+  assert.equal(got.body.id, made.body.id);
+});
+
+test('answers 404 for an unknown category', async () => {
+  const got = await router.handle({ method: 'GET', path: '/api/categories/nope' });
+  assert.equal(got.status, 404);
+});
