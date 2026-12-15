@@ -13,8 +13,10 @@ export function get(id) {
   return rows.get(id) || null;
 }
 
-export function list() {
-  return [...rows.values()];
+/** @returns {{items: object[], total: number}} one page of rows, in insertion order */
+export function list({ limit, offset } = {}) {
+  const all = [...rows.values()];
+  return { items: all.slice(offset, offset + limit), total: all.length };
 }
 
 export function remove(id) {
