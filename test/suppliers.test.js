@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { createRouter } from '../src/shared/http.js';
 import { mountSuppliers } from '../src/suppliers/routes.js';
 import * as store from '../src/suppliers/store.js';
+import * as products from '../src/products/store.js';
 
 let router;
 beforeEach(() => {
   store.reset();
+  products.reset();
   router = createRouter();
   mountSuppliers(router);
 });
@@ -45,5 +47,22 @@ test('deletes a supplier, then 404s on the same id', async () => {
   const again = await router.handle({ method: 'DELETE', path: '/api/suppliers/' + made.body.id });
   assert.equal(again.status, 404);
   const got = await router.handle({ method: 'GET', path: '/api/suppliers/' + made.body.id });
+  assert.equal(got.status, 404);
+});
+
+test('lists the products of a supplier', async () => {
+  const sup = await router.handle({ method: 'POST', path: '/api/suppliers', body: { name: 'a', email: 'a@x.test' } });
+  const other = await router.handle({ method: 'POST', path: '/api/suppliers', body: { name: 'b', email: 'b@x.test' } });
+  products.create({ name: 'p1', supplierId: sup.body.id });
+  products.create({ name: 'p2', supplierId: sup.body.id });
+  products.create({ name: 'p3', supplierId: other.body.id });
+  const got = await router.handle({ method: 'GET', path: '/api/suppliers/' + sup.body.id + '/products' });
+  assert.equal(got.status, 200);
+  assert.equal(got.body.total, 2);
+  assert.deepEqual(got.body.items.map((p) => p.name), ['p1', 'p2']);
+});
+
+test('answers 404 for the products of an unknown supplier', async () => {
+  const got = await router.handle({ method: 'GET', path: '/api/suppliers/nope/products' });
   assert.equal(got.status, 404);
 });
