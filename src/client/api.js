@@ -214,9 +214,13 @@ export async function deleteCategory(id) {
   return (await fetchWithRetry(base + '/api/categories/' + id, { method: 'DELETE' })).status;
 }
 
-/** @returns {Promise<import('../shared/types.js').Address[]>} */
-export async function listAddresses() {
-  return (await fetchWithRetry(base + '/api/addresses')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Address[], total: number}>} */
+export async function listAddresses({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit != null) qs.set('limit', limit);
+  if (offset != null) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetchWithRetry(base + '/api/addresses' + (q ? '?' + q : ''))).json();
 }
 
 export async function getAddress(id) {
