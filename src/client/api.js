@@ -291,6 +291,10 @@ export async function getReturnRequest(id) {
   return (await fetch(base + '/api/returns/' + id)).json();
 }
 
+export async function deleteReturnRequest(id) {
+  return (await fetch(base + '/api/returns/' + id, { method: 'DELETE' })).status;
+}
+
 export async function createReturnRequest(data) {
   return (await fetch(base + '/api/returns', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }

@@ -65,3 +65,12 @@ test('answers 404 for an unknown returnRequest', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/returns/nope' });
   assert.equal(got.status, 404);
 });
+
+test('deletes a return request, then answers 404 for it', async () => {
+  const order = deliveredOrder(1);
+  const made = await router.handle({ method: 'POST', path: '/api/returns', body: { orderId: order.id, reason: 'x' } });
+  const del = await router.handle({ method: 'DELETE', path: '/api/returns/' + made.body.id });
+  assert.equal(del.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/returns/' + made.body.id });
+  assert.equal(again.status, 404);
+});

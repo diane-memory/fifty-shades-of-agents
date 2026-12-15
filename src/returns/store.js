@@ -13,6 +13,11 @@ export function get(id) {
   return rows.get(id) || null;
 }
 
+/** @returns {boolean} true when a row was removed. */
+export function remove(id) {
+  return rows.delete(id);
+}
+
 /** One page of returns, with the total count. */
 export function list({ limit = 20, offset = 0 } = {}) {
   const all = [...rows.values()];

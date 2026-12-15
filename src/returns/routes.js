@@ -37,4 +37,8 @@ export function mountReturns(router) {
     if (blocker) return send(res, 409, { error: blocker });
     send(res, 201, store.create(req.body));
   });
+  router.delete('/api/returns/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'returnRequest not found' });
+    send(res, 204, null);
+  });
 }
