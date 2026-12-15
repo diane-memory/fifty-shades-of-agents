@@ -1,9 +1,25 @@
 import * as store from './store.js';
+import * as carts from '../carts/store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
 
-/** Mounts /api/coupons on the router. */
+/** Cart total in integer cents: sum of item price * qty (missing qty counts as 1). */
+function cartTotal(cart) {
+  return cart.items.reduce((sum, item) => sum + item.price * (item.qty ?? 1), 0);
+}
+
+/** Mounts /api/coupons and /api/carts/:id/apply-coupon on the router. */
 export function mountCoupons(router) {
+  router.post('/api/carts/:id/apply-coupon', (req, res) => {
+    const cart = carts.get(req.params.id);
+    if (!cart) return send(res, 404, { error: 'cart not found' });
+    if (!req.body?.code) return send(res, 400, { error: 'missing code' });
+    const coupon = store.findByCode(req.body.code);
+    if (!coupon) return send(res, 404, { error: 'coupon not found' });
+    const total = cartTotal(cart);
+    const discount = Math.round((total * coupon.percent) / 100);
+    send(res, 200, { cartId: cart.id, total, discount, totalAfter: total - discount });
+  });
   router.get('/api/coupons', (req, res) => send(res, 200, store.list()));
   router.get('/api/coupons/:id', (req, res) => {
     const row = store.get(req.params.id);
