@@ -46,8 +46,8 @@ test('answers 404 for an unknown user', async () => {
 });
 
 test('deleting a user removes their carts, wishlists, addresses, sessions and notifications but keeps orders', async () => {
-  const mine = await router.handle({ method: 'POST', path: '/api/users', body: { name: 'd', email: 'd@x.test' } });
-  const theirs = await router.handle({ method: 'POST', path: '/api/users', body: { name: 'o', email: 'o@x.test' } });
+  const mine = await router.handle({ method: 'POST', path: '/api/users', body: { fullName: 'd', email: 'd@x.test' } });
+  const theirs = await router.handle({ method: 'POST', path: '/api/users', body: { fullName: 'o', email: 'o@x.test' } });
   const id = mine.body.id;
   const otherId = theirs.body.id;
   for (const s of [carts, wishlists, addresses, sessions, notifications]) {
@@ -75,9 +75,9 @@ test('deletes a user, then 404s on the same id', async () => {
 });
 
 test('answers 409 when the email is already in use', async () => {
-  const first = await router.handle({ method: 'POST', path: '/api/users', body: { name: 'a', email: 'dup@x.test' } });
+  const first = await router.handle({ method: 'POST', path: '/api/users', body: { fullName: 'a', email: 'dup@x.test' } });
   assert.equal(first.status, 201);
-  const second = await router.handle({ method: 'POST', path: '/api/users', body: { name: 'b', email: 'dup@x.test' } });
+  const second = await router.handle({ method: 'POST', path: '/api/users', body: { fullName: 'b', email: 'dup@x.test' } });
   assert.equal(second.status, 409);
   assert.deepEqual(second.body, { error: 'email already in use', field: 'email' });
   assert.equal(store.list().length, 1);
