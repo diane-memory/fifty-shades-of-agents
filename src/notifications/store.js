@@ -17,6 +17,19 @@ export function list() {
   return [...rows.values()];
 }
 
+/** Notifications addressed to one user; `unread` keeps only those not yet read. */
+export function listForUser(userId, { unread = false } = {}) {
+  return list().filter((row) => row.userId === userId && (!unread || !row.read));
+}
+
+/** Marks a notification read; returns the row, or null when it does not exist. */
+export function markRead(id) {
+  const row = rows.get(id);
+  if (!row) return null;
+  row.read = true;
+  return row;
+}
+
 export function reset() {
   rows.clear();
   next = 1;

@@ -15,4 +15,13 @@ export function mountNotifications(router) {
     if (field) return send(res, 400, { error: 'missing ' + field });
     send(res, 201, store.create(req.body));
   });
+  router.post('/api/notifications/:id/read', (req, res) => {
+    const row = store.markRead(req.params.id);
+    if (!row) return send(res, 404, { error: 'notification not found' });
+    send(res, 200, row);
+  });
+  router.get('/api/users/:id/notifications', (req, res) => {
+    const unread = req.query.unread === '1';
+    send(res, 200, store.listForUser(req.params.id, { unread }));
+  });
 }
