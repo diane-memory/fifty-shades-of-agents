@@ -47,6 +47,20 @@ test('answers 404 for an unknown returnRequest', async () => {
   assert.equal(got.status, 404);
 });
 
+test('deletes a returnRequest, then answers 404 for it', async () => {
+  store.create({ orderId: 'x', reason: 'x' });
+  const id = store.list()[0].id;
+  const del = await router.handle({ method: 'DELETE', path: '/api/returns/' + id });
+  assert.equal(del.status, 204);
+  const got = await router.handle({ method: 'GET', path: '/api/returns/' + id });
+  assert.equal(got.status, 404);
+});
+
+test('answers 404 when deleting an unknown returnRequest', async () => {
+  const del = await router.handle({ method: 'DELETE', path: '/api/returns/nope' });
+  assert.equal(del.status, 404);
+});
+
 test('refuses a return for an unknown order with 404', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/returns', body: { orderId: 'nope', reason: 'x' } });
   assert.equal(made.status, 404);

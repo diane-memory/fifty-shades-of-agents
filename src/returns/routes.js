@@ -29,4 +29,8 @@ export function mountReturns(router) {
     if (!(Date.now() - placed <= RETURN_WINDOW_MS)) return send(res, 409, { error: 'order is outside the 30-day return window' });
     send(res, 201, store.create(req.body));
   });
+  router.delete('/api/returns/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'returnRequest not found' });
+    send(res, 204, null);
+  });
 }
