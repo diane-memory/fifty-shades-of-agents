@@ -1,4 +1,4 @@
-import { createRouter } from './shared/http.js';
+import { createRouter, send } from './shared/http.js';
 import { mountUsers } from './users/routes.js';
 import { mountProducts } from './products/routes.js';
 import { mountOrders } from './orders/routes.js';
@@ -45,5 +45,6 @@ export function app() {
   mountDiscounts(router);
   mountSessions(router);
   mountCheckout(router);
+  router.get('/api/routes', (req, res) => send(res, 200, router.list()));
   return router;
 }

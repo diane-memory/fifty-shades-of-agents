@@ -7,6 +7,12 @@ export function createRouter() {
     post: add('POST'),
     patch: add('PATCH'),
     delete: add('DELETE'),
+    /** Every registered route as { method, path }, sorted by path, then method. */
+    list() {
+      return routes
+        .map((r) => ({ method: r.method, path: r.parts.join('/') }))
+        .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : a.method < b.method ? -1 : a.method > b.method ? 1 : 0));
+    },
     /**
      * Answers a request without a network: { method, path, query, body } -> { status, body }.
      */
