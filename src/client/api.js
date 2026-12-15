@@ -218,8 +218,9 @@ export async function createSupplier(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Warehouse[]>} */
-export async function listWarehouses() {
-  return (await fetch(base + '/api/warehouses')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Warehouse[], total: number}>} */
+export async function listWarehouses({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/warehouses?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getWarehouse(id) {
