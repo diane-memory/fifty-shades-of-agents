@@ -330,6 +330,11 @@ export async function createWarehouse(data) {
   return (await fetchWithRetry(base + '/api/warehouses', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteWarehouse(id) {
+  return (await fetchWithRetry(base + '/api/warehouses/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Notification[]>} */
 /** @returns {Promise<{items: import('../shared/types.js').Notification[], total: number}>} */
 export async function listNotifications({ limit, offset } = {}) {
