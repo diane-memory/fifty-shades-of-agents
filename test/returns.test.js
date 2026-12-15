@@ -24,6 +24,14 @@ test('answers 404 for an unknown returnRequest', async () => {
   assert.equal(got.status, 404);
 });
 
+test('deletes a returnRequest and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/returns', body: { orderId: 'x', reason: 'x' } });
+  const removed = await router.handle({ method: 'DELETE', path: '/api/returns/' + made.body.id });
+  assert.equal(removed.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/returns/' + made.body.id });
+  assert.equal(again.status, 404);
+});
+
 test('paginates the returnRequest list', async () => {
   for (let i = 0; i < 25; i++) {
     await router.handle({ method: 'POST', path: '/api/returns', body: { orderId: 'x', reason: 'r' + i } });

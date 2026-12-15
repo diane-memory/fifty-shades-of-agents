@@ -85,6 +85,11 @@ export async function deleteReview(id) {
   return (await fetch(base + '/api/reviews/' + id, { method: 'DELETE' })).status;
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteReturnRequest(id) {
+  return (await fetch(base + '/api/returns/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<{items: import('../shared/types.js').Invoice[], total: number}>} */
 export async function listInvoices({ limit = 20, offset = 0 } = {}) {
   return (await fetch(base + '/api/invoices?limit=' + limit + '&offset=' + offset)).json();

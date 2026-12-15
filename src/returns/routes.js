@@ -20,4 +20,8 @@ export function mountReturns(router) {
     if (field) return send(res, 400, { error: 'missing ' + field });
     send(res, 201, store.create(req.body));
   });
+  router.delete('/api/returns/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'returnRequest not found' });
+    send(res, 204, undefined);
+  });
 }
