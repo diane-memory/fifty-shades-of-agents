@@ -36,3 +36,16 @@ test('answers 404 when deleting an unknown stockItem', async () => {
   const gone = await router.handle({ method: 'DELETE', path: '/api/inventory/nope' });
   assert.equal(gone.status, 404);
 });
+
+test('paginates the inventory list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) await router.handle({ method: 'POST', path: '/api/inventory', body: { productId: 'p' + i, qty: i } });
+  const first = await router.handle({ method: 'GET', path: '/api/inventory', query: {} });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.total, 25);
+  assert.equal(first.body.items.length, 20);
+  const second = await router.handle({ method: 'GET', path: '/api/inventory', query: { limit: '10', offset: '20' } });
+  assert.equal(second.body.items.length, 5);
+  assert.equal(second.body.total, 25);
+  const capped = await router.handle({ method: 'GET', path: '/api/inventory', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 25);
+});
