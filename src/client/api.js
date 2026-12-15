@@ -214,8 +214,11 @@ export async function deleteStockItem(id) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Payment[]>} */
-export async function listPayments() {
-  return (await fetch(base + '/api/payments')).json();
+export async function listPayments({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  return (await fetch(base + '/api/payments?' + qs)).json();
 }
 
 export async function getPayment(id) {
