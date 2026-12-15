@@ -40,3 +40,8 @@ export function send(res, status, body) {
   res.status = status;
   res.body = body;
 }
+
+/** Answers an error as JSON: { error, field? }. */
+export function sendError(res, status, message, field) {
+  send(res, status, field ? { error: message, field } : { error: message });
+}
