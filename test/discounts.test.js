@@ -13,6 +13,19 @@ beforeEach(() => {
   mountDiscounts(router);
 });
 
+test('POST /api/discounts answers 400 with the field when productId is missing', async () => {
+  const res = await router.handle({ method: 'POST', path: '/api/discounts', body: { percent: 10 } });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.field, 'productId');
+  assert.ok(res.body.error);
+});
+
+test('POST /api/discounts answers 400 with the field when percent has the wrong type', async () => {
+  const res = await router.handle({ method: 'POST', path: '/api/discounts', body: { productId: 'p1', percent: '10' } });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.field, 'percent');
+});
+
 test('product price is the base price when no discount applies', async () => {
   const p = products.create({ name: 'mug', price: 1250 });
   const got = await router.handle({ method: 'GET', path: `/api/products/${p.id}/price` });

@@ -1,6 +1,6 @@
 import * as store from './store.js';
-import { send } from '../shared/http.js';
-import { missingField } from '../shared/types.js';
+import { send, sendError } from '../shared/http.js';
+import { badField } from '../shared/types.js';
 import { formatPrice } from '../shared/money.js';
 import * as products from '../products/store.js';
 
@@ -20,8 +20,8 @@ export function mountDiscounts(router) {
     send(res, 200, row);
   });
   router.post('/api/discounts', (req, res) => {
-    const field = missingField('discounts', req.body);
-    if (field) return send(res, 400, { error: 'missing ' + field });
+    const field = badField('discounts', req.body);
+    if (field) return sendError(res, 400, 'invalid ' + field, field);
     send(res, 201, store.create(req.body));
   });
 }
