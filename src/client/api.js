@@ -236,8 +236,13 @@ export async function deleteAddress(id) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Wishlist[]>} */
-export async function listWishlists() {
-  return (await fetchWithRetry(base + '/api/wishlists')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Wishlist[], total: number}>} */
+export async function listWishlists({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit != null) qs.set('limit', limit);
+  if (offset != null) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetchWithRetry(base + '/api/wishlists' + (q ? '?' + q : ''))).json();
 }
 
 export async function getWishlist(id) {
