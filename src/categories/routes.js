@@ -10,6 +10,11 @@ export function mountCategories(router) {
     if (!row) return send(res, 404, { error: 'category not found' });
     send(res, 200, row);
   });
+  router.get('/api/categories/:id/path', (req, res) => {
+    const names = store.pathOf(req.params.id);
+    if (!names) return send(res, 404, { error: 'category not found' });
+    send(res, 200, names);
+  });
   router.post('/api/categories', (req, res) => {
     const field = missingField('categories', req.body);
     if (field) return send(res, 400, { error: 'missing ' + field });

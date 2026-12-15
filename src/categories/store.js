@@ -21,3 +21,32 @@ export function reset() {
   rows.clear();
   next = 1;
 }
+
+/**
+ * The category and its ancestors, nearest first: the walk up through parentId.
+ * Stops at a repeated id, so a cycle in stored data cannot loop forever.
+ * @returns {import('../shared/types.js').Category[]}
+ */
+function chain(id) {
+  const out = [];
+  const seen = new Set();
+  for (let row = get(id); row && !seen.has(row.id); row = row.parentId ? get(row.parentId) : null) {
+    seen.add(row.id);
+    out.push(row);
+  }
+  return out;
+}
+
+/**
+ * The names from the root category down to this one, or null if the category is unknown.
+ * @returns {string[]|null}
+ */
+export function pathOf(id) {
+  if (!get(id)) return null;
+  return chain(id).map((row) => row.name).reverse();
+}
+
+/** True if setting `id`'s parent to `parentId` would make a category its own ancestor. */
+export function wouldCycle(id, parentId) {
+  return chain(parentId).some((row) => row.id === id);
+}
