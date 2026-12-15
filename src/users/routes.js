@@ -1,6 +1,20 @@
 import * as store from './store.js';
+import * as carts from '../carts/store.js';
+import * as wishlists from '../wishlists/store.js';
+import * as addresses from '../addresses/store.js';
+import * as sessions from '../sessions/store.js';
+import * as notifications from '../notifications/store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
+
+/** Removes the user's carts, wishlists, addresses, sessions and notifications. Orders are kept. */
+function removeOwnedRows(userId) {
+  for (const owned of [carts, wishlists, addresses, sessions, notifications]) {
+    for (const row of owned.list()) {
+      if (row.userId === userId) owned.remove(row.id);
+    }
+  }
+}
 
 /** Mounts /api/users on the router. */
 export function mountUsers(router) {
@@ -24,7 +38,9 @@ export function mountUsers(router) {
     send(res, 201, store.create(req.body));
   });
   router.delete('/api/users/:id', (req, res) => {
-    if (!store.remove(req.params.id)) return send(res, 404, { error: 'user not found' });
+    if (!store.get(req.params.id)) return send(res, 404, { error: 'user not found' });
+    removeOwnedRows(req.params.id);
+    store.remove(req.params.id);
     send(res, 204, undefined);
   });
 }

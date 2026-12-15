@@ -3,10 +3,17 @@ import assert from 'node:assert/strict';
 import { createRouter } from '../src/shared/http.js';
 import { mountUsers } from '../src/users/routes.js';
 import * as store from '../src/users/store.js';
+import * as carts from '../src/carts/store.js';
+import * as wishlists from '../src/wishlists/store.js';
+import * as addresses from '../src/addresses/store.js';
+import * as sessions from '../src/sessions/store.js';
+import * as notifications from '../src/notifications/store.js';
+import * as orders from '../src/orders/store.js';
 
 let router;
 beforeEach(() => {
   store.reset();
+  for (const s of [carts, wishlists, addresses, sessions, notifications, orders]) s.reset();
   router = createRouter();
   mountUsers(router);
 });
@@ -36,6 +43,25 @@ test('paginates the user list with limit and offset', async () => {
 test('answers 404 for an unknown user', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/users/nope' });
   assert.equal(got.status, 404);
+});
+
+test('deleting a user removes their carts, wishlists, addresses, sessions and notifications but keeps orders', async () => {
+  const mine = await router.handle({ method: 'POST', path: '/api/users', body: { name: 'd', email: 'd@x.test' } });
+  const theirs = await router.handle({ method: 'POST', path: '/api/users', body: { name: 'o', email: 'o@x.test' } });
+  const id = mine.body.id;
+  const otherId = theirs.body.id;
+  for (const s of [carts, wishlists, addresses, sessions, notifications]) {
+    s.create({ userId: id });
+    s.create({ userId: otherId });
+  }
+  orders.create({ userId: id, items: [], total: 0 });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/users/' + id });
+  assert.equal(gone.status, 204);
+  assert.equal(store.get(id), null);
+  for (const s of [carts, wishlists, addresses, sessions, notifications]) {
+    assert.deepEqual(s.list().map((row) => row.userId), [otherId]);
+  }
+  assert.equal(orders.list().filter((o) => o.userId === id).length, 1);
 });
 
 test('deletes a user, then 404s on the same id', async () => {
