@@ -30,6 +30,11 @@ export function markRead(id) {
   return row;
 }
 
+/** @returns {boolean} true when a row was removed. */
+export function remove(id) {
+  return rows.delete(id);
+}
+
 export function reset() {
   rows.clear();
   next = 1;

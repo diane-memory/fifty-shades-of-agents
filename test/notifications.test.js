@@ -64,3 +64,13 @@ test('pages the notification list with limit and offset', async () => {
   const big = await router.handle({ method: 'GET', path: '/api/notifications', query: { limit: '500' } });
   assert.equal(big.body.items.length, 25);
 });
+
+test('deletes a notification and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/notifications', body: { userId: "x", text: "x" } });
+  const del = await router.handle({ method: 'DELETE', path: '/api/notifications/' + made.body.id });
+  assert.equal(del.status, 204);
+  const got = await router.handle({ method: 'GET', path: '/api/notifications/' + made.body.id });
+  assert.equal(got.status, 404);
+  const again = await router.handle({ method: 'DELETE', path: '/api/notifications/' + made.body.id });
+  assert.equal(again.status, 404);
+});
