@@ -39,6 +39,16 @@ test('answers 404 when creating an invoice from an unknown order', async () => {
   assert.equal(made.status, 404);
 });
 
+test('answers 400 with the field when a required field is missing or has the wrong type', async () => {
+  const missing = await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: 'x' } });
+  assert.equal(missing.status, 400);
+  assert.equal(missing.body.field, 'amount');
+
+  const wrong = await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: 'x', amount: '5' } });
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.body.field, 'amount');
+});
+
 test('answers 400 when from-order has no orderId', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/invoices/from-order', body: {} });
   assert.equal(made.status, 400);

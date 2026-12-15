@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import * as orders from '../orders/store.js';
-import { send } from '../shared/http.js';
-import { missingField } from '../shared/types.js';
+import { send, sendError } from '../shared/http.js';
+import { badField } from '../shared/types.js';
 
 /** Mounts /api/invoices on the router. */
 export function mountInvoices(router) {
@@ -12,8 +12,8 @@ export function mountInvoices(router) {
     send(res, 200, row);
   });
   router.post('/api/invoices', (req, res) => {
-    const field = missingField('invoices', req.body);
-    if (field) return send(res, 400, { error: 'missing ' + field });
+    const field = badField('invoices', req.body);
+    if (field) return sendError(res, 400, 'invalid ' + field, field);
     send(res, 201, store.create(req.body));
   });
   // Invoice amount is the order's total (integer cents).
