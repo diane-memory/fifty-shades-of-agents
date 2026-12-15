@@ -18,8 +18,10 @@ export function remove(id) {
   return rows.delete(id);
 }
 
-export function list() {
-  return [...rows.values()];
+/** @returns {{items: object[], total: number}} one page of rows, in insertion order */
+export function list({ limit, offset } = {}) {
+  const all = [...rows.values()];
+  return { items: all.slice(offset, offset + limit), total: all.length };
 }
 
 export function reset() {
