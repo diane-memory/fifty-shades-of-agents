@@ -46,3 +46,13 @@ test('detects a parent that would make a cycle', () => {
   assert.equal(store.wouldCycle(a.id, a.id), true);
   assert.equal(store.wouldCycle(c.id, a.id), false);
 });
+
+test('pages the category list with limit and offset', async () => {
+  for (let i = 0; i < 5; i++) store.create({ name: 'c' + i });
+  const page = await router.handle({ method: 'GET', path: '/api/categories', query: { limit: '2', offset: '2' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 5);
+  assert.deepEqual(page.body.items.map((c) => c.name), ['c2', 'c3']);
+  const capped = await router.handle({ method: 'GET', path: '/api/categories', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 5);
+});

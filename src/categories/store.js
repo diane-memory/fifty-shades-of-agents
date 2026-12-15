@@ -13,8 +13,9 @@ export function get(id) {
   return rows.get(id) || null;
 }
 
-export function list() {
-  return [...rows.values()];
+export function list({ limit = 20, offset = 0 } = {}) {
+  const all = [...rows.values()];
+  return { items: all.slice(offset, offset + limit), total: all.length };
 }
 
 /**
