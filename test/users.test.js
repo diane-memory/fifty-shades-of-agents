@@ -82,3 +82,13 @@ test('answers 409 when the email is already in use', async () => {
   assert.deepEqual(second.body, { error: 'email already in use', field: 'email' });
   assert.equal(store.list().length, 1);
 });
+
+test('answers 400 with the field when a required user field is missing or has the wrong type', async () => {
+  const missing = await router.handle({ method: 'POST', path: '/api/users', body: { email: 'm@x.test' } });
+  assert.equal(missing.status, 400);
+  assert.equal(missing.body.field, 'fullName');
+  const wrong = await router.handle({ method: 'POST', path: '/api/users', body: { fullName: 42, email: 'w@x.test' } });
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.body.field, 'fullName');
+  assert.equal(store.list().length, 0);
+});
