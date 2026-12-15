@@ -204,6 +204,11 @@ export async function createWishlist(data) {
   return (await fetch(base + '/api/wishlists', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteWishlist(id) {
+  return (await fetch(base + '/api/wishlists/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').ReturnRequest[]>} */
 export async function listReturns({ limit, offset } = {}) {
   const qs = new URLSearchParams();

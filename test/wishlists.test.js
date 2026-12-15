@@ -42,6 +42,15 @@ test('answers 404 when moving to an unknown cart', async () => {
   assert.deepEqual(store.get(made.body.id).productIds, ['p1']);
 });
 
+test('deletes a wishlist with 204, then answers 404', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/wishlists', body: { userId: 'u1', productIds: [] } });
+  const removed = await router.handle({ method: 'DELETE', path: '/api/wishlists/' + made.body.id });
+  assert.equal(removed.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/wishlists/' + made.body.id });
+  assert.equal(again.status, 404);
+  assert.equal(store.get(made.body.id), null);
+});
+
 test('answers 404 for an unknown wishlist', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/wishlists/nope' });
   assert.equal(got.status, 404);

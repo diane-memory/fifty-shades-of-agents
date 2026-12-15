@@ -16,6 +16,10 @@ export function mountWishlists(router) {
     if (field) return send(res, 400, { error: 'missing ' + field });
     send(res, 201, store.create(req.body));
   });
+  router.delete('/api/wishlists/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'wishlist not found' });
+    send(res, 204, null);
+  });
   router.post('/api/wishlists/:id/move-to-cart', (req, res) => {
     const wishlist = store.get(req.params.id);
     if (!wishlist) return send(res, 404, { error: 'wishlist not found' });
