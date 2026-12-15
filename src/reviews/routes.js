@@ -25,4 +25,8 @@ export function mountReviews(router) {
     if (!Number.isInteger(r) || r < 1 || r > 5) return send(res, 400, { error: 'rating must be 1..5' });
     send(res, 201, store.create(req.body));
   });
+  router.delete('/api/reviews/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'review not found' });
+    send(res, 204, null);
+  });
 }

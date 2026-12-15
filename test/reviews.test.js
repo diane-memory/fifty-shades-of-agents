@@ -57,3 +57,13 @@ test('pages the review list with limit and offset', async () => {
   const big = await router.handle({ method: 'GET', path: '/api/reviews', query: { limit: '500' } });
   assert.equal(big.body.items.length, 25);
 });
+
+test('deletes a review: 204, then 404 when missing', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/reviews', body: { productId: 'p1', rating: 4 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/reviews/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/reviews/' + made.body.id });
+  assert.equal(again.status, 404);
+  const got = await router.handle({ method: 'GET', path: '/api/reviews/' + made.body.id });
+  assert.equal(got.status, 404);
+});

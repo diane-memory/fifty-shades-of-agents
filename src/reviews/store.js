@@ -17,6 +17,11 @@ export function list() {
   return [...rows.values()];
 }
 
+/** @returns {boolean} whether a row was removed. */
+export function remove(id) {
+  return rows.delete(id);
+}
+
 /** @returns {number|null} average rating of a product's reviews, null when none. */
 export function averageRating(productId) {
   const mine = list().filter((r) => r.productId === productId);
