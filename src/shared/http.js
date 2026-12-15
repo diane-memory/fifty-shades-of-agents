@@ -11,19 +11,28 @@ export function createRouter() {
      * Answers a request without a network: { method, path, query, body } -> { status, body }.
      */
     async handle(req) {
-      const parts = req.path.split('/');
-      for (const r of routes) {
-        if (r.method !== req.method || r.parts.length !== parts.length) continue;
-        const params = {};
-        if (r.parts.every((p, i) => (p.startsWith(':') ? ((params[p.slice(1)] = parts[i]), true) : p === parts[i]))) {
-          const res = { status: 200, body: null };
-          await r.handler({ ...req, params, query: req.query || {} }, res);
-          return res;
-        }
+      const started = Date.now();
+      const res = await dispatch(req);
+      if (process.env.NODE_ENV !== 'test') {
+        console.log(`${req.method} ${req.path} ${res.status} ${Date.now() - started}ms`);
       }
-      return { status: 404, body: { error: 'not found' } };
+      return res;
     },
   };
+
+  async function dispatch(req) {
+    const parts = req.path.split('/');
+    for (const r of routes) {
+      if (r.method !== req.method || r.parts.length !== parts.length) continue;
+      const params = {};
+      if (r.parts.every((p, i) => (p.startsWith(':') ? ((params[p.slice(1)] = parts[i]), true) : p === parts[i]))) {
+        const res = { status: 200, body: null };
+        await r.handler({ ...req, params, query: req.query || {} }, res);
+        return res;
+      }
+    }
+    return { status: 404, body: { error: 'not found' } };
+  }
 }
 
 /** Answers JSON. */
