@@ -345,9 +345,13 @@ export async function deleteNotification(id) {
   return (await fetchWithRetry(base + '/api/notifications/' + id, { method: 'DELETE' })).status;
 }
 
-/** @returns {Promise<import('../shared/types.js').Refund[]>} */
-export async function listRefunds() {
-  return (await fetchWithRetry(base + '/api/refunds')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Refund[], total: number}>} */
+export async function listRefunds({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit != null) qs.set('limit', limit);
+  if (offset != null) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetchWithRetry(base + '/api/refunds' + (q ? '?' + q : ''))).json();
 }
 
 export async function getRefund(id) {
