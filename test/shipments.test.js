@@ -32,6 +32,19 @@ test('pages the shipment list with limit and offset', async () => {
   assert.equal(capped.body.items.length, 25);
 });
 
+test('generates a unique tracking number from the carrier prefix on create', async () => {
+  const a = await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: 'x', carrier: 'dhl express' } });
+  const b = await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: 'y', carrier: 'dhl express' } });
+  assert.match(a.body.trackingNumber, /^DHL\d{8}$/);
+  assert.match(b.body.trackingNumber, /^DHL\d{8}$/);
+  assert.notEqual(a.body.trackingNumber, b.body.trackingNumber);
+});
+
+test('pads a short carrier name to a three-letter prefix', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/shipments', body: { orderId: 'x', carrier: 'x' } });
+  assert.match(made.body.trackingNumber, /^XXX\d{8}$/);
+});
+
 test('answers 404 for an unknown shipment', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/shipments/nope' });
   assert.equal(got.status, 404);
