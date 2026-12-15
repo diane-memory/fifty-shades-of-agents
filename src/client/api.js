@@ -282,6 +282,11 @@ export async function createNotification(data) {
   return (await fetch(base + '/api/notifications', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** @returns {Promise<number>} HTTP status */
+export async function deleteNotification(id) {
+  return (await fetch(base + '/api/notifications/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Refund[]>} */
 export async function listRefunds({ limit = 20, offset = 0 } = {}) {
   return (await fetch(base + '/api/refunds?limit=' + limit + '&offset=' + offset)).json();

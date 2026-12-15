@@ -17,6 +17,10 @@ export function list() {
   return [...rows.values()];
 }
 
+export function remove(id) {
+  return rows.delete(id);
+}
+
 export function reset() {
   rows.clear();
   next = 1;
