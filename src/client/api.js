@@ -282,8 +282,12 @@ export async function deleteWishlist(id) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Wishlist[]>} */
-export async function listWishlists() {
-  return (await fetch(base + '/api/wishlists')).json();
+export async function listWishlists({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/wishlists' + (q ? '?' + q : ''))).json();
 }
 
 export async function getWishlist(id) {

@@ -68,3 +68,13 @@ test('deletes a wishlist, then answers 404 for it', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/wishlists/' + made.body.id });
   assert.equal(got.status, 404);
 });
+
+test('pages the wishlist list with limit and offset', async () => {
+  for (let i = 0; i < 5; i++) store.create({ userId: 'u' + i, productIds: [] });
+  const page = await router.handle({ method: 'GET', path: '/api/wishlists', query: { limit: '2', offset: '2' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 5);
+  assert.equal(page.body.items.length, 2);
+  const capped = await router.handle({ method: 'GET', path: '/api/wishlists', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 5);
+});
