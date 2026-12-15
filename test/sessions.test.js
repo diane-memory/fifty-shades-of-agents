@@ -58,6 +58,14 @@ test('answers 400 with the field when userId is missing', async () => {
   assert.ok(res.body.error);
 });
 
+test('deletes a session, then answers 404 for it', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/sessions', body: { userId: 'u1' } });
+  const del = await router.handle({ method: 'DELETE', path: '/api/sessions/' + made.body.id });
+  assert.equal(del.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/sessions/' + made.body.id });
+  assert.equal(again.status, 404);
+});
+
 test('answers 400 with the field when userId has the wrong type', async () => {
   const res = await router.handle({ method: 'POST', path: '/api/sessions', body: { userId: 7 } });
   assert.equal(res.status, 400);
