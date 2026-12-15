@@ -39,3 +39,12 @@ test('lists the addresses of one user', async () => {
   assert.equal(got.status, 200);
   assert.deepEqual(got.body.map((a) => a.line1), ['a']);
 });
+
+test('deletes an address, then answers 404 for it', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/addresses', body: { userId: 'x', line1: 'x', city: 'x', country: 'US' } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/addresses/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/addresses/' + made.body.id });
+  assert.equal(again.status, 404);
+  assert.equal(store.get(made.body.id), null);
+});

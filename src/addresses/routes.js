@@ -20,4 +20,8 @@ export function mountAddresses(router) {
     if (!COUNTRY.test(req.body.country)) return send(res, 400, { error: 'country must be a two-letter upper-case code' });
     send(res, 201, store.create(req.body));
   });
+  router.delete('/api/addresses/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'address not found' });
+    send(res, 204, null);
+  });
 }
