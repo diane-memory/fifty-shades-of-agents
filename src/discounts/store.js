@@ -18,6 +18,14 @@ export function list({ limit = 20, offset = 0 } = {}) {
   return { items: all.slice(offset, offset + limit), total: all.length };
 }
 
+/** @returns {import('../shared/types.js').Discount|null} the updated discount, or null when missing. */
+export function update(id, patch) {
+  const row = rows.get(id);
+  if (!row) return null;
+  Object.assign(row, patch);
+  return row;
+}
+
 /** @returns {import('../shared/types.js').Discount|null} the discount with the largest percent for a product. */
 export function bestForProduct(productId) {
   let best = null;

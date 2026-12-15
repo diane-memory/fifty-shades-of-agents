@@ -26,6 +26,26 @@ test('POST /api/discounts answers 400 with the field when percent has the wrong 
   assert.equal(res.body.field, 'percent');
 });
 
+test('PATCH /api/discounts/:id updates only the given fields', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/discounts', body: { productId: 'p1', percent: 10 } });
+  const res = await router.handle({ method: 'PATCH', path: '/api/discounts/' + made.body.id, body: { percent: 25, id: 'hacked' } });
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { id: made.body.id, productId: 'p1', percent: 25 });
+});
+
+test('PATCH /api/discounts/:id answers 400 with the field for a wrong type', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/discounts', body: { productId: 'p1', percent: 10 } });
+  const res = await router.handle({ method: 'PATCH', path: '/api/discounts/' + made.body.id, body: { percent: '5' } });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.field, 'percent');
+  assert.equal(store.get(made.body.id).percent, 10);
+});
+
+test('PATCH /api/discounts/:id answers 404 for an unknown discount', async () => {
+  const res = await router.handle({ method: 'PATCH', path: '/api/discounts/nope', body: { percent: 5 } });
+  assert.equal(res.status, 404);
+});
+
 test('product price is the base price when no discount applies', async () => {
   const p = products.create({ name: 'mug', price: 1250 });
   const got = await router.handle({ method: 'GET', path: `/api/products/${p.id}/price` });

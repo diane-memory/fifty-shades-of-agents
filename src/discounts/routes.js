@@ -28,4 +28,15 @@ export function mountDiscounts(router) {
     if (field) return sendError(res, 400, 'invalid ' + field, field);
     send(res, 201, store.create(req.body));
   });
+  router.patch('/api/discounts/:id', (req, res) => {
+    const current = store.get(req.params.id);
+    if (!current) return send(res, 404, { error: 'discount not found' });
+    const patch = {};
+    for (const field of ['productId', 'percent', 'until']) {
+      if (req.body?.[field] !== undefined) patch[field] = req.body[field];
+    }
+    const field = badField('discounts', { ...current, ...patch });
+    if (field) return sendError(res, 400, 'invalid ' + field, field);
+    send(res, 200, store.update(current.id, patch));
+  });
 }
