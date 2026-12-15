@@ -40,3 +40,16 @@ test('answers 404 for usage of an unknown warehouse', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/warehouses/nope/usage' });
   assert.equal(got.status, 404);
 });
+
+test('deletes a warehouse, then answers 404 for it', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/warehouses', body: { name: "x", city: "x", capacity: 1 } });
+  const removed = await router.handle({ method: 'DELETE', path: '/api/warehouses/' + made.body.id });
+  assert.equal(removed.status, 204);
+  const got = await router.handle({ method: 'GET', path: '/api/warehouses/' + made.body.id });
+  assert.equal(got.status, 404);
+});
+
+test('answers 404 when deleting an unknown warehouse', async () => {
+  const removed = await router.handle({ method: 'DELETE', path: '/api/warehouses/nope' });
+  assert.equal(removed.status, 404);
+});
