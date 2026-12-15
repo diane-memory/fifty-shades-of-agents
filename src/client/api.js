@@ -268,9 +268,12 @@ export async function createSupplier(data) {
   return (await fetch(base + '/api/suppliers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
-/** @returns {Promise<import('../shared/types.js').Warehouse[]>} */
-export async function listWarehouses() {
-  return (await fetch(base + '/api/warehouses')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Warehouse[], total: number}>} */
+export async function listWarehouses({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  return (await fetch(base + '/api/warehouses?' + qs)).json();
 }
 
 export async function getWarehouse(id) {
