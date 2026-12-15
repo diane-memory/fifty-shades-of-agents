@@ -58,3 +58,13 @@ test('answers 400 with the field when productIds is not an array', async () => {
   assert.equal(bad.status, 400);
   assert.equal(bad.body.field, 'productIds');
 });
+
+test('deletes a wishlist, then answers 404 for it', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/wishlists', body: { userId: 'u1', productIds: [] } });
+  const del = await router.handle({ method: 'DELETE', path: '/api/wishlists/' + made.body.id });
+  assert.equal(del.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/wishlists/' + made.body.id });
+  assert.equal(again.status, 404);
+  const got = await router.handle({ method: 'GET', path: '/api/wishlists/' + made.body.id });
+  assert.equal(got.status, 404);
+});
