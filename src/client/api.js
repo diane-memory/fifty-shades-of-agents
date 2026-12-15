@@ -109,6 +109,10 @@ export async function createCoupon(data) {
   return (await fetch(base + '/api/coupons', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+export async function deleteCoupon(id) {
+  return (await fetch(base + '/api/coupons/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').StockItem[]>} */
 export async function listInventory() {
   return (await fetch(base + '/api/inventory')).json();

@@ -44,3 +44,16 @@ test('answers 404 for an unknown coupon', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/coupons/nope' });
   assert.equal(got.status, 404);
 });
+
+test('deletes a coupon, then it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/coupons', body: { code: 'y', percent: 2 } });
+  const del = await router.handle({ method: 'DELETE', path: '/api/coupons/' + made.body.id });
+  assert.equal(del.status, 204);
+  const got = await router.handle({ method: 'GET', path: '/api/coupons/' + made.body.id });
+  assert.equal(got.status, 404);
+});
+
+test('answers 404 when deleting an unknown coupon', async () => {
+  const del = await router.handle({ method: 'DELETE', path: '/api/coupons/nope' });
+  assert.equal(del.status, 404);
+});
