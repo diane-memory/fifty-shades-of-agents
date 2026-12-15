@@ -26,8 +26,9 @@ export async function fetchWithRetry(url, init = {}) {
 }
 
 /** @returns {Promise<import('../shared/types.js').User[]>} */
-export async function listUsers() {
-  return (await fetchWithRetry(base + '/api/users')).json();
+export async function listUsers({ limit, offset } = {}) {
+  const qs = new URLSearchParams({ ...(limit && { limit }), ...(offset && { offset }) });
+  return (await fetchWithRetry(base + '/api/users?' + qs)).json();
 }
 
 export async function getUser(id) {

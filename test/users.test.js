@@ -39,3 +39,17 @@ test('deletes a user (204), then 404 on a second delete', async () => {
   const again = await router.handle({ method: 'DELETE', path: '/api/users/' + made.body.id });
   assert.equal(again.status, 404);
 });
+
+test('pages the user list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/users', body: { name: 'n' + i, email: 'e' + i } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/users', query: { limit: '2', offset: '3' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 25);
+  assert.deepEqual(page.body.items.map((u) => u.name), ['n3', 'n4']);
+  const def = await router.handle({ method: 'GET', path: '/api/users' });
+  assert.equal(def.body.items.length, 20);
+  const big = await router.handle({ method: 'GET', path: '/api/users', query: { limit: '500' } });
+  assert.equal(big.body.items.length, 25);
+});
