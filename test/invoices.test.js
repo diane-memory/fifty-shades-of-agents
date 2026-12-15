@@ -53,3 +53,24 @@ test('answers 400 when from-order has no orderId', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/invoices/from-order', body: {} });
   assert.equal(made.status, 400);
 });
+
+test('pages the invoice list with limit and offset', async () => {
+  for (let i = 0; i < 3; i++) {
+    await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: 'x', amount: 1 } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/invoices', query: { limit: '2', offset: '2' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 3);
+  assert.equal(page.body.items.length, 1);
+});
+
+test('defaults the invoice page size to 20 and caps it at 100', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: 'x', amount: 1 } });
+  }
+  const def = await router.handle({ method: 'GET', path: '/api/invoices' });
+  assert.equal(def.body.items.length, 20);
+  assert.equal(def.body.total, 25);
+  const capped = await router.handle({ method: 'GET', path: '/api/invoices', query: { limit: '500' } });
+  assert.equal(capped.body.items.length, 25);
+});

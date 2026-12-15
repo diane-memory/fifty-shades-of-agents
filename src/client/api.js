@@ -117,8 +117,12 @@ export async function deleteReview(id) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Invoice[]>} */
-export async function listInvoices() {
-  return (await fetch(base + '/api/invoices')).json();
+export async function listInvoices({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  const q = qs.toString();
+  return (await fetch(base + '/api/invoices' + (q ? '?' + q : ''))).json();
 }
 
 export async function getInvoice(id) {
