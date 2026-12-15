@@ -254,6 +254,11 @@ export async function createCategory(data) {
   return (await fetch(base + '/api/categories', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** @returns {Promise<Response>} 204 when deleted, 404 when missing */
+export async function deleteCategory(id) {
+  return fetch(base + '/api/categories/' + id, { method: 'DELETE' });
+}
+
 /** @returns {Promise<{items: import('../shared/types.js').Address[], total: number}>} */
 export async function listAddresses({ limit, offset } = {}) {
   const qs = new URLSearchParams();
