@@ -43,3 +43,17 @@ test('product rating is the average of its reviews, null when none', async () =>
   assert.equal(got.body.productId, 'p1');
   assert.equal(got.body.rating, 4.5);
 });
+
+test('pages the review list with limit and offset', async () => {
+  for (let i = 0; i < 25; i++) {
+    await router.handle({ method: 'POST', path: '/api/reviews', body: { productId: 'p' + i, rating: 1 } });
+  }
+  const def = await router.handle({ method: 'GET', path: '/api/reviews' });
+  assert.equal(def.status, 200);
+  assert.equal(def.body.items.length, 20);
+  assert.equal(def.body.total, 25);
+  const page = await router.handle({ method: 'GET', path: '/api/reviews', query: { limit: '2', offset: '3' } });
+  assert.deepEqual(page.body.items.map((r) => r.productId), ['p3', 'p4']);
+  const big = await router.handle({ method: 'GET', path: '/api/reviews', query: { limit: '500' } });
+  assert.equal(big.body.items.length, 25);
+});
