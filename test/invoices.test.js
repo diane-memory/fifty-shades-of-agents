@@ -11,6 +11,14 @@ beforeEach(() => {
   mountInvoices(router);
 });
 
+test('deletes an invoice and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: 'x', amount: 1 } });
+  const removed = await router.handle({ method: 'DELETE', path: '/api/invoices/' + made.body.id });
+  assert.equal(removed.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/invoices/' + made.body.id });
+  assert.equal(again.status, 404);
+});
+
 test('creates and reads a invoice', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/invoices', body: { orderId: "x", amount: 1 } });
   assert.equal(made.status, 201);
