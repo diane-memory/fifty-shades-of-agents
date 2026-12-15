@@ -13,6 +13,18 @@ export function get(id) {
   return rows.get(id) || null;
 }
 
+/**
+ * Lowers the qty of the first stock item for a product.
+ * @returns {{ row: object } | { error: 'not found' | 'insufficient' }}
+ */
+export function reserve(productId, qty) {
+  const row = list().find((r) => r.productId === productId);
+  if (!row) return { error: 'not found' };
+  if (row.qty < qty) return { error: 'insufficient' };
+  row.qty -= qty;
+  return { row };
+}
+
 export function list() {
   return [...rows.values()];
 }

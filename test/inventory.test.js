@@ -47,3 +47,25 @@ test('paginates the stockItem list', async () => {
   const capped = await router.handle({ method: 'GET', path: '/api/inventory', query: { limit: '500' } });
   assert.equal(capped.body.items.length, 25);
 });
+
+test('reserves stock by lowering qty and answers 409 when not enough', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/inventory', body: { productId: 'p1', qty: 5 } });
+  const ok = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { productId: 'p1', qty: 3 } });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.qty, 2);
+  const got = await router.handle({ method: 'GET', path: '/api/inventory/' + made.body.id });
+  assert.equal(got.body.qty, 2);
+  const short = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { productId: 'p1', qty: 3 } });
+  assert.equal(short.status, 409);
+  const after = await router.handle({ method: 'GET', path: '/api/inventory/' + made.body.id });
+  assert.equal(after.body.qty, 2);
+});
+
+test('reserve answers 404 for an unknown product and 400 for a bad body', async () => {
+  const unknown = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { productId: 'none', qty: 1 } });
+  assert.equal(unknown.status, 404);
+  const noProduct = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { qty: 1 } });
+  assert.equal(noProduct.status, 400);
+  const badQty = await router.handle({ method: 'POST', path: '/api/inventory/reserve', body: { productId: 'p1', qty: 0 } });
+  assert.equal(badQty.status, 400);
+});
