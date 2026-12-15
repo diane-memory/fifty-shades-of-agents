@@ -45,3 +45,11 @@ test('answers an empty list when the supplier lists no products', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/suppliers/' + made.body.id + '/products' });
   assert.deepEqual(got.body, []);
 });
+
+test('deletes a supplier with 204, then answers 404', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/suppliers', body: { name: "x", email: "x" } });
+  const del = await router.handle({ method: 'DELETE', path: '/api/suppliers/' + made.body.id });
+  assert.equal(del.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/suppliers/' + made.body.id });
+  assert.equal(again.status, 404);
+});
