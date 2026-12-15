@@ -11,6 +11,19 @@ beforeEach(() => {
   mountPayments(router);
 });
 
+test('deletes a payment, then answers 404 for it', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/payments', body: { invoiceId: "x", amount: 1 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/payments/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const got = await router.handle({ method: 'GET', path: '/api/payments/' + made.body.id });
+  assert.equal(got.status, 404);
+});
+
+test('answers 404 when deleting an unknown payment', async () => {
+  const gone = await router.handle({ method: 'DELETE', path: '/api/payments/nope' });
+  assert.equal(gone.status, 404);
+});
+
 test('creates and reads a payment', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/payments', body: { invoiceId: "x", amount: 1 } });
   assert.equal(made.status, 201);
