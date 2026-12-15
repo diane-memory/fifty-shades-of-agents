@@ -41,6 +41,19 @@ test('defaults to 20 items and caps limit at 100', async () => {
   assert.equal(big.body.items.length, 25);
 });
 
+test('deletes a supplier, then it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/suppliers', body: { name: 'y', email: 'y' } });
+  const del = await router.handle({ method: 'DELETE', path: '/api/suppliers/' + made.body.id });
+  assert.equal(del.status, 204);
+  const got = await router.handle({ method: 'GET', path: '/api/suppliers/' + made.body.id });
+  assert.equal(got.status, 404);
+});
+
+test('answers 404 when deleting an unknown supplier', async () => {
+  const del = await router.handle({ method: 'DELETE', path: '/api/suppliers/nope' });
+  assert.equal(del.status, 404);
+});
+
 test('answers 404 for an unknown supplier', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/suppliers/nope' });
   assert.equal(got.status, 404);
