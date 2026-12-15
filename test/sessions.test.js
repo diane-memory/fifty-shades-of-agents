@@ -40,3 +40,13 @@ test('answers 404 for an unknown token', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/sessions/by-token/' + '0'.repeat(32) });
   assert.equal(got.status, 404);
 });
+
+test('pages GET /api/sessions with limit and offset', async () => {
+  for (let i = 0; i < 5; i++) {
+    await router.handle({ method: 'POST', path: '/api/sessions', body: { userId: 'u' + i } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/sessions', query: { limit: '2', offset: '2' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 5);
+  assert.deepEqual(page.body.items.map((s) => s.userId), ['u2', 'u3']);
+});

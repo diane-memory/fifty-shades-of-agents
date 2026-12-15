@@ -317,8 +317,11 @@ export async function createDiscount(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Session[]>} */
-export async function listSessions() {
-  return (await fetch(base + '/api/sessions')).json();
+export async function listSessions({ limit, offset } = {}) {
+  const qs = new URLSearchParams();
+  if (limit !== undefined) qs.set('limit', limit);
+  if (offset !== undefined) qs.set('offset', offset);
+  return (await fetch(base + '/api/sessions?' + qs)).json();
 }
 
 export async function getSession(id) {

@@ -19,8 +19,10 @@ export function findByToken(token) {
   return [...rows.values()].find((row) => row.token === token) || null;
 }
 
-export function list() {
-  return [...rows.values()];
+export function list({ limit, offset } = {}) {
+  const all = [...rows.values()];
+  if (limit === undefined) return all;
+  return { items: all.slice(offset, offset + limit), total: all.length };
 }
 
 export function reset() {
