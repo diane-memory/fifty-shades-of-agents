@@ -31,3 +31,21 @@ test('deletes a session and answers 404 once it is gone', async () => {
   const again = await router.handle({ method: 'DELETE', path: '/api/sessions/' + made.body.id });
   assert.equal(again.status, 404);
 });
+
+test('generates a 32-hex-character token on create', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/sessions', body: { userId: 'x' } });
+  assert.equal(made.status, 201);
+  assert.match(made.body.token, /^[0-9a-f]{32}$/);
+});
+
+test('finds a session by its token', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/sessions', body: { userId: 'x' } });
+  const got = await router.handle({ method: 'GET', path: '/api/sessions/by-token/' + made.body.token });
+  assert.equal(got.status, 200);
+  assert.equal(got.body.id, made.body.id);
+});
+
+test('answers 404 for an unknown token', async () => {
+  const got = await router.handle({ method: 'GET', path: '/api/sessions/by-token/' + '0'.repeat(32) });
+  assert.equal(got.status, 404);
+});
