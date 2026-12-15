@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { createRouter } from '../src/shared/http.js';
 import { mountRefunds } from '../src/refunds/routes.js';
 import * as store from '../src/refunds/store.js';
+import * as payments from '../src/payments/store.js';
 
 let router;
 beforeEach(() => {
   store.reset();
+  payments.reset();
   router = createRouter();
   mountRefunds(router);
 });
@@ -19,6 +21,16 @@ test('paginates the refund list with limit and offset', async () => {
   assert.equal(page.status, 200);
   assert.equal(page.body.total, 3);
   assert.equal(page.body.items.length, 1);
+});
+
+test('refuses a refund that exceeds what is left of its payment', async () => {
+  const payment = payments.create({ invoiceId: 'i', amount: 100 });
+  const first = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: payment.id, amount: 60 } });
+  assert.equal(first.status, 201);
+  const over = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: payment.id, amount: 50 } });
+  assert.equal(over.status, 409);
+  const rest = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: payment.id, amount: 40 } });
+  assert.equal(rest.status, 201);
 });
 
 test('creates and reads a refund', async () => {
