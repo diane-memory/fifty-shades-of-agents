@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import * as carts from '../carts/store.js';
 import { send, sendError } from '../shared/http.js';
-import { badField } from '../shared/types.js';
+import { SHAPES, badField } from '../shared/types.js';
 
 /** Cart total in integer cents: sum of item price * qty (missing qty counts as 1). */
 function cartTotal(cart) {
@@ -35,6 +35,14 @@ export function mountCoupons(router) {
     const field = badField('coupons', req.body);
     if (field) return sendError(res, 400, 'invalid ' + field, field);
     send(res, 201, store.create(req.body));
+  });
+  router.patch('/api/coupons/:id', (req, res) => {
+    const existing = store.get(req.params.id);
+    if (!existing) return send(res, 404, { error: 'coupon not found' });
+    const patch = Object.fromEntries(Object.entries(req.body || {}).filter(([k]) => k in SHAPES.coupons));
+    const field = badField('coupons', { ...existing, ...patch });
+    if (field) return sendError(res, 400, 'invalid ' + field, field);
+    send(res, 200, store.update(req.params.id, patch));
   });
   router.delete('/api/coupons/:id', (req, res) => {
     if (!store.remove(req.params.id)) return send(res, 404, { error: 'coupon not found' });

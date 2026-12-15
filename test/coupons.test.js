@@ -76,6 +76,18 @@ test('defaults to 20 rows and caps limit at 100', async () => {
   assert.equal(big.body.items.length, 25);
 });
 
+test('PATCH updates known fields only, answers 404 for an unknown coupon', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/coupons', body: { code: 'SAVE', percent: 10 } });
+  const patched = await router.handle({ method: 'PATCH', path: '/api/coupons/' + made.body.id, body: { percent: 20, id: 'hacked' } });
+  assert.equal(patched.status, 200);
+  assert.equal(patched.body.percent, 20);
+  assert.equal(patched.body.id, made.body.id);
+  const bad = await router.handle({ method: 'PATCH', path: '/api/coupons/' + made.body.id, body: { percent: 'x' } });
+  assert.equal(bad.status, 400);
+  const missing = await router.handle({ method: 'PATCH', path: '/api/coupons/nope', body: { percent: 5 } });
+  assert.equal(missing.status, 404);
+});
+
 test('answers 400 with the field when a required field is missing or has the wrong type', async () => {
   const missing = await router.handle({ method: 'POST', path: '/api/coupons', body: { percent: 10 } });
   assert.equal(missing.status, 400);

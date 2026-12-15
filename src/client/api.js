@@ -177,6 +177,10 @@ export async function createCoupon(data) {
   return (await fetch(base + '/api/coupons', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+export async function updateCoupon(id, data) {
+  return (await fetch(base + '/api/coupons/' + id, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
+}
+
 /** @returns {Promise<Response>} 204 when deleted, 404 when missing */
 export async function deleteCoupon(id) {
   return fetch(base + '/api/coupons/' + id, { method: 'DELETE' });
