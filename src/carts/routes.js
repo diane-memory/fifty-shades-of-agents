@@ -1,6 +1,8 @@
 import * as store from './store.js';
+import * as products from '../products/store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
+import { formatPrice, sum } from '../shared/money.js';
 
 /** Mounts /api/carts on the router. */
 export function mountCarts(router) {
@@ -9,6 +11,18 @@ export function mountCarts(router) {
     const row = store.get(req.params.id);
     if (!row) return send(res, 404, { error: 'cart not found' });
     send(res, 200, row);
+  });
+  router.get('/api/carts/:id/total', (req, res) => {
+    const row = store.get(req.params.id);
+    if (!row) return send(res, 404, { error: 'cart not found' });
+    const lines = [];
+    for (const item of row.items) {
+      const product = products.get(item.productId);
+      if (!product) return send(res, 400, { error: 'unknown product ' + item.productId });
+      lines.push(product.price * item.qty);
+    }
+    const cents = sum(lines);
+    send(res, 200, { cents, total: formatPrice(cents) });
   });
   router.post('/api/carts', (req, res) => {
     const field = missingField('carts', req.body);
