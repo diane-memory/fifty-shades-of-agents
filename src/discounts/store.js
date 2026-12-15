@@ -22,6 +22,21 @@ export function list() {
   return [...rows.values()];
 }
 
+/**
+ * The active discount for a product with the highest percent, or null.
+ * A discount is active when it has no `until` or `until` is after `now`.
+ * @returns {import('../shared/types.js').Discount | null}
+ */
+export function bestActive(productId, now = new Date()) {
+  let best = null;
+  for (const row of rows.values()) {
+    if (row.productId !== productId) continue;
+    if (row.until && new Date(row.until) <= now) continue;
+    if (!best || row.percent > best.percent) best = row;
+  }
+  return best;
+}
+
 export function reset() {
   rows.clear();
   next = 1;
