@@ -45,6 +45,11 @@ export function path(id) {
   return names;
 }
 
+/** @returns {boolean} whether a category was removed */
+export function remove(id) {
+  return rows.delete(id);
+}
+
 export function reset() {
   rows.clear();
   next = 1;

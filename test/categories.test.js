@@ -11,6 +11,16 @@ beforeEach(() => {
   mountCategories(router);
 });
 
+test('deletes a category, then answers 404 for it', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/categories', body: { name: 'y' } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/categories/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'GET', path: '/api/categories/' + made.body.id });
+  assert.equal(again.status, 404);
+  const twice = await router.handle({ method: 'DELETE', path: '/api/categories/' + made.body.id });
+  assert.equal(twice.status, 404);
+});
+
 test('creates and reads a category', async () => {
   const made = await router.handle({ method: 'POST', path: '/api/categories', body: { name: "x" } });
   assert.equal(made.status, 201);
