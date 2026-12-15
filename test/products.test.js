@@ -30,6 +30,16 @@ test('paginates the product list with limit and offset', async () => {
   assert.equal(page.body.items[0].name, 'p1');
 });
 
+test('searches products by name, ignoring case', async () => {
+  await router.handle({ method: 'POST', path: '/api/products', body: { name: 'Blue Mug', price: 1 } });
+  await router.handle({ method: 'POST', path: '/api/products', body: { name: 'Red Plate', price: 1 } });
+  await router.handle({ method: 'POST', path: '/api/products', body: { name: 'mugshot poster', price: 1 } });
+  const found = await router.handle({ method: 'GET', path: '/api/products', query: { q: 'MUG' } });
+  assert.equal(found.status, 200);
+  assert.equal(found.body.total, 2);
+  assert.deepEqual(found.body.items.map((p) => p.name), ['Blue Mug', 'mugshot poster']);
+});
+
 test('answers 404 for an unknown product', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/products/nope' });
   assert.equal(got.status, 404);

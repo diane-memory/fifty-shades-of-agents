@@ -7,7 +7,7 @@ export function mountProducts(router) {
   router.get('/api/products', (req, res) => {
     const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
     const offset = Math.max(Number(req.query.offset) || 0, 0);
-    const all = store.list();
+    const all = req.query.q ? store.search(req.query.q) : store.list();
     send(res, 200, { items: all.slice(offset, offset + limit), total: all.length });
   });
   router.get('/api/products/:id', (req, res) => {

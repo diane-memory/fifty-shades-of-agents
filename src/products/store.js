@@ -22,6 +22,12 @@ export function list() {
   return [...rows.values()];
 }
 
+/** @returns {import('../shared/types.js').Product[]} rows whose name contains `text`, ignoring case. */
+export function search(text) {
+  const needle = String(text).toLowerCase();
+  return list().filter((row) => String(row.name ?? '').toLowerCase().includes(needle));
+}
+
 export function reset() {
   rows.clear();
   next = 1;
