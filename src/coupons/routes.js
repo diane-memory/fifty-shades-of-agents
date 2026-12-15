@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import * as carts from '../carts/store.js';
 import { send } from '../shared/http.js';
 import { missingField } from '../shared/types.js';
 
@@ -23,5 +24,14 @@ export function mountCoupons(router) {
   router.delete('/api/coupons/:id', (req, res) => {
     if (!store.remove(req.params.id)) return send(res, 404, { error: 'coupon not found' });
     send(res, 204, null);
+  });
+  router.post('/api/carts/:id/apply-coupon', (req, res) => {
+    const cart = carts.get(req.params.id);
+    if (!cart) return send(res, 404, { error: 'cart not found' });
+    const coupon = store.findByCode(req.body?.code);
+    if (!coupon) return send(res, 404, { error: 'coupon not found' });
+    // A cart total is the sum of its items' price times qty (qty defaults to 1).
+    const total = cart.items.reduce((sum, item) => sum + item.price * (item.qty ?? 1), 0);
+    send(res, 200, { total: total * (1 - coupon.percent / 100) });
   });
 }

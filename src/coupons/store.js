@@ -18,6 +18,11 @@ export function remove(id) {
   return rows.delete(id);
 }
 
+/** The coupon with this code, or null. */
+export function findByCode(code) {
+  return [...rows.values()].find((row) => row.code === code) || null;
+}
+
 export function list() {
   return [...rows.values()];
 }
