@@ -33,3 +33,15 @@ test('deletes a product and answers 404 once it is gone', async () => {
   const again = await router.handle({ method: 'DELETE', path: '/api/products/' + made.body.id });
   assert.equal(again.status, 404);
 });
+
+test('searches products by name, case-insensitively', async () => {
+  await router.handle({ method: 'POST', path: '/api/products', body: { name: 'Red Mug', price: 1 } });
+  await router.handle({ method: 'POST', path: '/api/products', body: { name: 'Blue Plate', price: 2 } });
+  const hit = await router.handle({ method: 'GET', path: '/api/products', query: { q: 'mUg' } });
+  assert.equal(hit.status, 200);
+  assert.deepEqual(hit.body.map((p) => p.name), ['Red Mug']);
+  const none = await router.handle({ method: 'GET', path: '/api/products', query: { q: 'zzz' } });
+  assert.deepEqual(none.body, []);
+  const all = await router.handle({ method: 'GET', path: '/api/products' });
+  assert.equal(all.body.length, 2);
+});

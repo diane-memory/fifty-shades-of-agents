@@ -4,7 +4,10 @@ import { missingField } from '../shared/types.js';
 
 /** Mounts /api/products on the router. */
 export function mountProducts(router) {
-  router.get('/api/products', (req, res) => send(res, 200, store.list()));
+  router.get('/api/products', (req, res) => {
+    const q = req.query.q;
+    send(res, 200, q === undefined ? store.list() : store.search(String(q)));
+  });
   router.get('/api/products/:id', (req, res) => {
     const row = store.get(req.params.id);
     if (!row) return send(res, 404, { error: 'product not found' });
