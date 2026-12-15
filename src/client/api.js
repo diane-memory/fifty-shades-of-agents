@@ -107,6 +107,11 @@ export async function createReview(data) {
   return (await fetch(base + '/api/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 when deleted, 404 when missing. */
+export async function deleteReview(id) {
+  return (await fetch(base + '/api/reviews/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Invoice[]>} */
 export async function listInvoices() {
   return (await fetch(base + '/api/invoices')).json();
