@@ -34,8 +34,8 @@ export async function createProduct(data) {
 }
 
 /** @returns {Promise<import('../shared/types.js').Order[]>} */
-export async function listOrders() {
-  return (await fetch(base + '/api/orders')).json();
+export async function listOrders({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/orders?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getOrder(id) {
