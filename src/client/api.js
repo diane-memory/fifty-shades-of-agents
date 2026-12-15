@@ -340,6 +340,10 @@ export async function createRefund(data) {
   return (await fetchWithRetry(base + '/api/refunds', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+export async function deleteRefund(id) {
+  return fetchWithRetry(base + '/api/refunds/' + id, { method: 'DELETE' });
+}
+
 /** @returns {Promise<import('../shared/types.js').Discount[]>} */
 export async function listDiscounts() {
   return (await fetchWithRetry(base + '/api/discounts')).json();
