@@ -78,7 +78,7 @@ export async function createOrder(data) {
   return (await fetchWithRetry(base + '/api/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
-/** @returns {Promise<import('../shared/types.js').Cart[]>} */
+/** @returns {Promise<{items: import('../shared/types.js').Cart[], total: number}>} */
 export async function listCarts() {
   return (await fetchWithRetry(base + '/api/carts')).json();
 }
