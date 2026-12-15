@@ -35,3 +35,11 @@ test('refuses a refund larger than what is left of its payment', async () => {
   const rest = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: pay.id, amount: 40 } });
   assert.equal(rest.status, 201);
 });
+
+test('deletes a refund and answers 404 once it is gone', async () => {
+  const made = await router.handle({ method: 'POST', path: '/api/refunds', body: { paymentId: "x", amount: 1 } });
+  const gone = await router.handle({ method: 'DELETE', path: '/api/refunds/' + made.body.id });
+  assert.equal(gone.status, 204);
+  const again = await router.handle({ method: 'DELETE', path: '/api/refunds/' + made.body.id });
+  assert.equal(again.status, 404);
+});

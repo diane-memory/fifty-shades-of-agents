@@ -25,4 +25,8 @@ export function mountRefunds(router) {
     }
     send(res, 201, store.create(req.body));
   });
+  router.delete('/api/refunds/:id', (req, res) => {
+    if (!store.remove(req.params.id)) return send(res, 404, { error: 'refund not found' });
+    send(res, 204, null);
+  });
 }

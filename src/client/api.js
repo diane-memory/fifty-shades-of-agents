@@ -294,6 +294,11 @@ export async function createRefund(data) {
   return (await fetch(base + '/api/refunds', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** @returns {Promise<Response>} 204 on success, 404 when missing. */
+export async function deleteRefund(id) {
+  return fetch(base + '/api/refunds/' + id, { method: 'DELETE' });
+}
+
 /** @returns {Promise<import('../shared/types.js').Discount[]>} */
 export async function listDiscounts() {
   return (await fetch(base + '/api/discounts')).json();
