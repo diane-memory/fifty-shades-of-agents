@@ -92,6 +92,11 @@ export async function createShipment(data) {
   return (await fetch(base + '/api/shipments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })).json();
 }
 
+/** Resolves to the HTTP status: 204 on success, 404 when missing. */
+export async function deleteShipment(id) {
+  return (await fetch(base + '/api/shipments/' + id, { method: 'DELETE' })).status;
+}
+
 /** @returns {Promise<import('../shared/types.js').Coupon[]>} */
 export async function listCoupons() {
   return (await fetch(base + '/api/coupons')).json();
