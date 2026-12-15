@@ -85,9 +85,9 @@ export async function deleteReview(id) {
   return (await fetch(base + '/api/reviews/' + id, { method: 'DELETE' })).status;
 }
 
-/** @returns {Promise<import('../shared/types.js').Invoice[]>} */
-export async function listInvoices() {
-  return (await fetch(base + '/api/invoices')).json();
+/** @returns {Promise<{items: import('../shared/types.js').Invoice[], total: number}>} */
+export async function listInvoices({ limit = 20, offset = 0 } = {}) {
+  return (await fetch(base + '/api/invoices?limit=' + limit + '&offset=' + offset)).json();
 }
 
 export async function getInvoice(id) {
