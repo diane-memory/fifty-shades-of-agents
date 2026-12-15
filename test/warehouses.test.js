@@ -20,6 +20,16 @@ test('creates and reads a warehouse', async () => {
   assert.equal(got.body.id, made.body.id);
 });
 
+test('paginates the warehouse list with limit and offset', async () => {
+  for (let i = 0; i < 5; i++) {
+    await router.handle({ method: 'POST', path: '/api/warehouses', body: { name: 'w' + i, city: 'x', capacity: 1 } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/warehouses', query: { limit: '2', offset: '1' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 5);
+  assert.deepEqual(page.body.items.map((w) => w.name), ['w1', 'w2']);
+});
+
 test('answers 404 for an unknown warehouse', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/warehouses/nope' });
   assert.equal(got.status, 404);

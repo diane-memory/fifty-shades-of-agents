@@ -5,7 +5,12 @@ import * as inventory from '../inventory/store.js';
 
 /** Mounts /api/warehouses on the router. */
 export function mountWarehouses(router) {
-  router.get('/api/warehouses', (req, res) => send(res, 200, store.list()));
+  router.get('/api/warehouses', (req, res) => {
+    const all = store.list();
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+    const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+    send(res, 200, { items: all.slice(offset, offset + limit), total: all.length });
+  });
   router.get('/api/warehouses/:id', (req, res) => {
     const row = store.get(req.params.id);
     if (!row) return send(res, 404, { error: 'warehouse not found' });
