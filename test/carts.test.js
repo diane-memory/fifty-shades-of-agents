@@ -23,3 +23,13 @@ test('answers 404 for an unknown cart', async () => {
   const got = await router.handle({ method: 'GET', path: '/api/carts/nope' });
   assert.equal(got.status, 404);
 });
+
+test('paginates the cart list with limit and offset', async () => {
+  for (let i = 0; i < 3; i++) {
+    await router.handle({ method: 'POST', path: '/api/carts', body: { userId: 'x', items: [] } });
+  }
+  const page = await router.handle({ method: 'GET', path: '/api/carts', query: { limit: '2', offset: '2' } });
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, 3);
+  assert.equal(page.body.items.length, 1);
+});
